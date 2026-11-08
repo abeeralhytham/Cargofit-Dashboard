@@ -1,0 +1,51 @@
+"use client"
+
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+
+import { isActivePath, navItems } from "@/components/layout/nav-items"
+import { Separator } from "@/components/ui/separator"
+import { en } from "@/lib/i18n/en"
+import { cn } from "@/lib/utils"
+
+export function Sidebar() {
+  return (
+    <aside className="hidden w-60 shrink-0 flex-col border-r bg-sidebar text-sidebar-foreground md:flex">
+      <div className="px-4 py-5 text-lg font-semibold tracking-wide">{en.brand}</div>
+      <Separator />
+      <div className="p-2">
+        <DashboardNav />
+      </div>
+    </aside>
+  )
+}
+
+export function DashboardNav({ onNavigate }: { onNavigate?: () => void }) {
+  const pathname = usePathname()
+
+  return (
+    <nav className="flex flex-col gap-1">
+      {navItems.map((item) => {
+        const active = isActivePath(pathname, item.href)
+        const Icon = item.icon
+
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            onClick={onNavigate}
+            className={cn(
+              "flex items-center gap-2 rounded-lg px-3 py-2 text-sm",
+              active
+                ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
+                : "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+            )}
+          >
+            <Icon className="size-4" />
+            {item.title}
+          </Link>
+        )
+      })}
+    </nav>
+  )
+}

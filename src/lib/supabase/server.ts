@@ -1,0 +1,33 @@
+import { createServerClient } from "@supabase/ssr"
+import { cookies } from "next/headers"
+
+import { isSupabaseConfigured } from "@/lib/supabase/config"
+import { getSupabaseEnv } from "@/lib/supabase/env"
+
+export async function createClient() {
+  const cookieStore = await cookies()
+
+  // PREVIEW: do not construct a server client when the public keys are missing
+  if (!isSupabaseConfigured()) {
+    throw new Error("Supabase is not configured.")
+  }
+
+  const { url, key } = getSupabaseEnv()
+
+  return createServerClient(url, key, {
+    cookies: {
+      getAll() {
+        return cookieStore.getAll()
+      },
+      setAll(cookiesToSet) {
+        try {
+          cookiesToSet.forEach(({ name, value, options }) => {
+            cookieStore.set(name, value, options)
+          })
+        } catch {
+          // Server Components cannot write cookies. src/proxy.ts refreshes the session.
+        }
+      },
+    },
+  })
+}
