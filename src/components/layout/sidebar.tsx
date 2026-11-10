@@ -12,16 +12,23 @@ export function Sidebar() {
   return (
     <aside className="hidden w-60 shrink-0 flex-col border-r bg-sidebar text-sidebar-foreground md:flex">
       <div className="px-4 py-5 text-lg font-semibold tracking-wide">{en.brand}</div>
-      <Separator />
+      <Separator className="bg-sidebar-border" />
       <div className="p-2">
-        <DashboardNav />
+        <DashboardNav tone="inverse" />
       </div>
     </aside>
   )
 }
 
-export function DashboardNav({ onNavigate }: { onNavigate?: () => void }) {
+export function DashboardNav({
+  onNavigate,
+  tone = "default",
+}: {
+  onNavigate?: () => void
+  tone?: "default" | "inverse"
+}) {
   const pathname = usePathname()
+  const inverse = tone === "inverse"
 
   return (
     <nav className="flex flex-col gap-1">
@@ -37,8 +44,10 @@ export function DashboardNav({ onNavigate }: { onNavigate?: () => void }) {
             className={cn(
               "flex items-center gap-2 rounded-lg px-3 py-2 text-sm",
               active
-                ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
-                : "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+                ? "bg-sidebar-active font-medium text-sidebar-active-foreground hover:bg-sidebar-active hover:text-sidebar-active-foreground"
+                : inverse
+                  ? "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                  : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
             )}
           >
             <Icon className="size-4" />
