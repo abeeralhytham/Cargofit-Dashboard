@@ -86,6 +86,21 @@ export const en = {
     shipments: {
       title: "Shipments",
       description: "Shipment requests.",
+      previewNotice: "Supabase is not configured. Shipment data is unavailable in preview.",
+      columns: {
+        route: "Route",
+        customer: "Customer",
+        preferredPickup: "Preferred pickup",
+        status: "Status",
+        created: "Created",
+      },
+      lateCancellation: "Late cancellation",
+      emptyTitle: "No shipments",
+      emptyDescription: "Shipment requests will appear here.",
+      previous: "Previous",
+      next: "Next",
+      page: "Page",
+      of: "of",
     },
     shipmentDetails: {
       title: "Shipment",
