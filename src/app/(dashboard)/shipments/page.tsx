@@ -3,6 +3,7 @@ import { redirect } from "next/navigation"
 import { connection } from "next/server"
 import { Suspense } from "react"
 
+import { ShipmentFilters } from "@/components/shipments/shipment-filters"
 import { EmptyState } from "@/components/shared/empty-state"
 import { PageHeader } from "@/components/shared/page-header"
 import { StatusBadge } from "@/components/shared/status-badge"
@@ -21,7 +22,8 @@ import { en } from "@/lib/i18n/en"
 import { isPreviewAllowed } from "@/lib/preview"
 import {
   listShipments,
-  parseShipmentListPage,
+  parseShipmentListFilters,
+  shipmentsHref,
   shipmentsPageSize,
   type ShipmentListResult,
 } from "@/lib/queries/shipments"
@@ -33,15 +35,16 @@ function first(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value
 }
 
-function shipmentsHref(page: number) {
-  if (page <= 1) return "/shipments"
-  return `/shipments?page=${page}`
-}
-
 export default function ShipmentsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string | string[] }>
+  searchParams: Promise<{
+    status?: string | string[]
+    from?: string | string[]
+    to?: string | string[]
+    city?: string | string[]
+    page?: string | string[]
+  }>
 }) {
   return (
     <Suspense fallback={<p className="text-sm text-muted-foreground">{en.shell.loading}</p>}>
@@ -53,22 +56,35 @@ export default function ShipmentsPage({
 async function ShipmentsList({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string | string[] }>
+  searchParams: Promise<{
+    status?: string | string[]
+    from?: string | string[]
+    to?: string | string[]
+    city?: string | string[]
+    page?: string | string[]
+  }>
 }) {
   await connection()
 
   const params = await searchParams
-  const page = parseShipmentListPage(first(params.page))
+  const filters = parseShipmentListFilters({
+    status: first(params.status),
+    from: first(params.from),
+    to: first(params.to),
+    city: first(params.city),
+    page: first(params.page),
+  })
   const preview = isPreviewAllowed()
 
   const result: ShipmentListResult = preview
     ? { rows: [], count: 0 }
-    : await listShipments(page)
+    : await listShipments(filters)
 
   const pages = Math.max(1, Math.ceil(result.count / shipmentsPageSize))
-  if (page > pages) redirect(shipmentsHref(pages))
+  if (filters.page > pages) redirect(shipmentsHref(filters, pages))
 
   const copy = en.pages.shipments
+  const filtered = Boolean(filters.status || filters.from || filters.to || filters.city)
   const headClass = "h-11 px-4 text-xs font-medium tracking-wide text-muted-foreground"
   const cellClass = "px-4 py-3"
 
@@ -81,9 +97,15 @@ async function ShipmentsList({
         </p>
       ) : null}
       <section className="overflow-hidden rounded-xl bg-card text-card-foreground shadow-sm ring-1 ring-foreground/10">
+        <div className="border-b px-4 py-4 md:px-5">
+          <ShipmentFilters />
+        </div>
         {result.rows.length === 0 ? (
           <div className="p-4 md:p-6">
-            <EmptyState title={copy.emptyTitle} description={copy.emptyDescription} />
+            <EmptyState
+              title={copy.emptyTitle}
+              description={filtered ? copy.emptyFilteredDescription : copy.emptyDescription}
+            />
           </div>
         ) : (
           <Table>
@@ -130,12 +152,12 @@ async function ShipmentsList({
         {result.count > 0 ? (
           <div className="flex flex-col gap-3 border-t px-4 py-3 sm:flex-row sm:items-center sm:justify-between md:px-5">
             <p className="text-sm text-muted-foreground">
-              {copy.page} {page} {copy.of} {pages}
+              {copy.page} {filters.page} {copy.of} {pages}
             </p>
             <div className="flex gap-2">
-              {page > 1 ? (
+              {filters.page > 1 ? (
                 <Link
-                  href={shipmentsHref(page - 1)}
+                  href={shipmentsHref(filters, filters.page - 1)}
                   className={cn(buttonVariants({ variant: "outline" }))}
                 >
                   {copy.previous}
@@ -145,9 +167,9 @@ async function ShipmentsList({
                   {copy.previous}
                 </span>
               )}
-              {page < pages ? (
+              {filters.page < pages ? (
                 <Link
-                  href={shipmentsHref(page + 1)}
+                  href={shipmentsHref(filters, filters.page + 1)}
                   className={cn(buttonVariants({ variant: "outline" }))}
                 >
                   {copy.next}
