@@ -3,6 +3,7 @@
 import { MenuIcon } from "lucide-react"
 import { useState } from "react"
 
+import { AdminProfile } from "@/components/layout/admin-profile"
 import { DashboardNav } from "@/components/layout/sidebar"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
@@ -15,7 +16,7 @@ import {
 } from "@/components/ui/sheet"
 import { en } from "@/lib/i18n/en"
 
-export function MobileNav() {
+export function MobileNav({ name }: { name: string }) {
   const [open, setOpen] = useState(false)
 
   return (
@@ -26,14 +27,15 @@ export function MobileNav() {
         <MenuIcon />
         <span className="sr-only">{en.shell.openMenu}</span>
       </SheetTrigger>
-      <SheetContent side="left" className="w-72">
+      <SheetContent side="left" className="w-72 max-w-[calc(100vw-1.5rem)] overflow-hidden">
         <SheetHeader>
           <SheetTitle>{en.brand}</SheetTitle>
         </SheetHeader>
         <Separator />
-        <div className="p-2">
+        <div className="min-h-0 flex-1 overflow-y-auto p-2">
           <DashboardNav onNavigate={() => setOpen(false)} />
         </div>
+        <AdminProfile name={name} />
       </SheetContent>
     </Sheet>
   )

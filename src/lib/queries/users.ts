@@ -6,10 +6,9 @@
  * ("active_shipment_count" and "set_account_status").
  * Paginate lists with .range() — 20 rows per page.
  *
- * Documented profile columns in this repo: id, full_name, phone, role,
- * account_status, created_at. No license table, license column, or license
- * enum is defined in the dashboard TODOs, src/lib/constants.ts, or the
- * mobile query notes. This file does not select a guessed license field.
+ * The list selects id, full_name, phone, role, account_status, created_at.
+ * Detail reads also select the real profile license columns. There is no
+ * separate license table and no license status enum.
  */
 
 import { isPreviewAllowed } from "@/lib/preview"
@@ -247,4 +246,331 @@ export async function listProfiles(filters: ProfileListFilters): Promise<Profile
 
   const rows = (data ?? []).map(toProfileRow)
   return { rows, count: count ?? rows.length }
+}
+
+export type ProfileDetail = ProfileListRow & {
+  license_number: string | null
+  license_verified_at: string | null
+  license_verified_by_name: string | null
+  activeShipments: number
+}
+
+export type PagedRows<T> = { rows: T[]; count: number }
+
+export type CustomerRequestRow = {
+  id: string
+  pickup_city: string | null
+  destination_city: string | null
+  status: string
+  preferred_pickup_date: string
+  created_at: string
+}
+
+export type CarrierVehicleRow = {
+  id: string
+  plate_number: string
+  vehicle_type: string
+  max_payload_kg: number
+  cargo_length_cm: number
+  cargo_width_cm: number
+  cargo_height_cm: number
+  created_at: string
+}
+
+export type CarrierTripRow = {
+  id: string
+  origin_city: string
+  destination_city: string
+  departure_date: string
+  arrival_date: string
+  status: string
+  plate_number: string | null
+}
+
+export type CarrierOfferRow = {
+  id: string
+  status: string
+  price_sar: number
+  proposed_pickup_at: string
+  origin_city: string | null
+  destination_city: string | null
+}
+
+export function pageNumber(value: string | undefined) {
+  const parsed = Number(value)
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : 1
+}
+
+/** PREVIEW: profile from the existing preview list only. License fields stay empty. */
+export function getPreviewProfileDetail(id: string): ProfileDetail | null {
+  assertPreviewAllowed()
+  const row = buildPreviewProfiles().find((item) => item.id === id)
+  if (!row) return null
+  return {
+    id: row.id,
+    full_name: row.full_name,
+    phone: row.phone,
+    role: row.role,
+    account_status: row.account_status,
+    created_at: row.created_at,
+    license_number: null,
+    license_verified_at: null,
+    license_verified_by_name: null,
+    activeShipments: row.activeShipments,
+  }
+}
+
+export async function getProfileDetail(id: string): Promise<ProfileDetail | null> {
+  const supabase = await createClient()
+  const { data, error } = await supabase
+    .from("profiles")
+    .select(
+      "id, full_name, phone, role, account_status, created_at, license_number, license_verified_at, license_verified_by",
+    )
+    .eq("id", id)
+    .maybeSingle()
+
+  if (error) throw new Error(error.message)
+  if (!data) return null
+
+  const row = data as Record<string, unknown>
+  const base = toProfileRow(row)
+  const verifierId = typeof row.license_verified_by === "string" ? row.license_verified_by : null
+  let verifierName: string | null = null
+  if (verifierId) {
+    const { data: verifier, error: verifierError } = await supabase
+      .from("profiles")
+      .select("full_name")
+      .eq("id", verifierId)
+      .maybeSingle()
+    if (verifierError) throw new Error(verifierError.message)
+    const name = verifier && typeof verifier === "object" ? (verifier as { full_name?: unknown }).full_name : null
+    verifierName = typeof name === "string" && name.trim() ? name.trim() : null
+  }
+
+  const { data: count, error: countError } = await supabase.rpc("active_shipment_count", { p_user: id })
+  if (countError) throw new Error(countError.message)
+  if (typeof count !== "number" || !Number.isInteger(count)) {
+    throw new Error("Unexpected active shipment count.")
+  }
+
+  return {
+    ...base,
+    license_number: typeof row.license_number === "string" && row.license_number.trim() ? row.license_number : null,
+    license_verified_at: typeof row.license_verified_at === "string" ? row.license_verified_at : null,
+    license_verified_by_name: verifierName,
+    activeShipments: count,
+  }
+}
+
+export async function listCustomerRequests(customerId: string, page: number): Promise<PagedRows<CustomerRequestRow>> {
+  const supabase = await createClient()
+  const { data, error, count } = await supabase
+    .from("shipment_requests")
+    .select("id, pickup_city, destination_city, status, preferred_pickup_date, created_at", { count: "exact" })
+    .eq("customer_id", customerId)
+    .order("created_at", { ascending: false })
+    .range((page - 1) * usersPageSize, page * usersPageSize - 1)
+
+  if (error) throw new Error(error.message)
+  const rows = (data ?? []).map((value) => {
+    const row = objectRow(value)
+    if (typeof row.id !== "string" || typeof row.status !== "string" || typeof row.created_at !== "string") {
+      throw new Error("Unexpected shipment request.")
+    }
+    if (typeof row.preferred_pickup_date !== "string") throw new Error("Unexpected shipment request.")
+    return {
+      id: row.id,
+      pickup_city: textOrNull(row.pickup_city),
+      destination_city: textOrNull(row.destination_city),
+      status: row.status,
+      preferred_pickup_date: row.preferred_pickup_date,
+      created_at: row.created_at,
+    }
+  })
+  return { rows, count: count ?? rows.length }
+}
+
+export async function listCarrierVehicles(carrierId: string, page: number): Promise<PagedRows<CarrierVehicleRow>> {
+  const supabase = await createClient()
+  const { data, error, count } = await supabase
+    .from("vehicles")
+    .select(
+      "id, plate_number, vehicle_type, max_payload_kg, cargo_length_cm, cargo_width_cm, cargo_height_cm, created_at",
+      { count: "exact" },
+    )
+    .eq("carrier_id", carrierId)
+    .order("created_at", { ascending: false })
+    .range((page - 1) * usersPageSize, page * usersPageSize - 1)
+
+  if (error) throw new Error(error.message)
+  const rows = (data ?? []).map((value) => {
+    const row = objectRow(value)
+    const payload = numberValue(row.max_payload_kg)
+    const length = numberValue(row.cargo_length_cm)
+    const width = numberValue(row.cargo_width_cm)
+    const height = numberValue(row.cargo_height_cm)
+    if (
+      typeof row.id !== "string" ||
+      typeof row.plate_number !== "string" ||
+      typeof row.vehicle_type !== "string" ||
+      typeof row.created_at !== "string" ||
+      payload === null ||
+      length === null ||
+      width === null ||
+      height === null
+    ) {
+      throw new Error("Unexpected vehicle.")
+    }
+    return {
+      id: row.id,
+      plate_number: row.plate_number,
+      vehicle_type: row.vehicle_type,
+      max_payload_kg: payload,
+      cargo_length_cm: length,
+      cargo_width_cm: width,
+      cargo_height_cm: height,
+      created_at: row.created_at,
+    }
+  })
+  return { rows, count: count ?? rows.length }
+}
+
+export async function listCarrierTrips(carrierId: string, page: number): Promise<PagedRows<CarrierTripRow>> {
+  const supabase = await createClient()
+  const { data, error, count } = await supabase
+    .from("trips")
+    .select("id, origin_city, destination_city, departure_date, arrival_date, status, vehicle_id", { count: "exact" })
+    .eq("carrier_id", carrierId)
+    .order("departure_date", { ascending: false })
+    .range((page - 1) * usersPageSize, page * usersPageSize - 1)
+
+  if (error) throw new Error(error.message)
+  const parsed = (data ?? []).map((value) => {
+    const row = objectRow(value)
+    if (
+      typeof row.id !== "string" ||
+      typeof row.origin_city !== "string" ||
+      typeof row.destination_city !== "string" ||
+      typeof row.departure_date !== "string" ||
+      typeof row.arrival_date !== "string" ||
+      typeof row.status !== "string" ||
+      typeof row.vehicle_id !== "string"
+    ) {
+      throw new Error("Unexpected trip.")
+    }
+    return row as {
+      id: string
+      origin_city: string
+      destination_city: string
+      departure_date: string
+      arrival_date: string
+      status: string
+      vehicle_id: string
+    }
+  })
+
+  const plates = await platesByVehicle(supabase, parsed.map((row) => row.vehicle_id))
+  return {
+    rows: parsed.map((row) => ({
+      id: row.id,
+      origin_city: row.origin_city,
+      destination_city: row.destination_city,
+      departure_date: row.departure_date,
+      arrival_date: row.arrival_date,
+      status: row.status,
+      plate_number: plates.get(row.vehicle_id) ?? null,
+    })),
+    count: count ?? parsed.length,
+  }
+}
+
+export async function listCarrierOffers(carrierId: string, page: number): Promise<PagedRows<CarrierOfferRow>> {
+  const supabase = await createClient()
+  const { data, error, count } = await supabase
+    .from("offers")
+    .select("id, status, price_sar, proposed_pickup_at, trip_id", { count: "exact" })
+    .eq("carrier_id", carrierId)
+    .order("created_at", { ascending: false })
+    .range((page - 1) * usersPageSize, page * usersPageSize - 1)
+
+  if (error) throw new Error(error.message)
+  const parsed = (data ?? []).map((value) => {
+    const row = objectRow(value)
+    const price = numberValue(row.price_sar)
+    if (
+      typeof row.id !== "string" ||
+      typeof row.status !== "string" ||
+      price === null ||
+      typeof row.proposed_pickup_at !== "string" ||
+      typeof row.trip_id !== "string"
+    ) {
+      throw new Error("Unexpected offer.")
+    }
+    return {
+      id: row.id,
+      status: row.status,
+      price_sar: price,
+      proposed_pickup_at: row.proposed_pickup_at,
+      trip_id: row.trip_id,
+    }
+  })
+
+  const routes = await routesByTrip(supabase, parsed.map((row) => row.trip_id))
+  return {
+    rows: parsed.map((row) => {
+      const route = routes.get(row.trip_id)
+      return {
+        id: row.id,
+        status: row.status,
+        price_sar: row.price_sar,
+        proposed_pickup_at: row.proposed_pickup_at,
+        origin_city: route?.origin ?? null,
+        destination_city: route?.destination ?? null,
+      }
+    }),
+    count: count ?? parsed.length,
+  }
+}
+
+function objectRow(value: unknown) {
+  if (!value || typeof value !== "object") throw new Error("Unexpected row.")
+  return value as Record<string, unknown>
+}
+
+function textOrNull(value: unknown) {
+  return typeof value === "string" && value.trim() ? value : null
+}
+
+function numberValue(value: unknown) {
+  if (typeof value === "number" && Number.isFinite(value)) return value
+  if (typeof value === "string" && value.trim() && Number.isFinite(Number(value))) return Number(value)
+  return null
+}
+
+async function platesByVehicle(supabase: Awaited<ReturnType<typeof createClient>>, ids: string[]) {
+  const plates = new Map<string, string>()
+  const unique = [...new Set(ids)]
+  if (unique.length === 0) return plates
+  const { data, error } = await supabase.from("vehicles").select("id, plate_number").in("id", unique)
+  if (error) throw new Error(error.message)
+  for (const value of data ?? []) {
+    const row = objectRow(value)
+    if (typeof row.id === "string" && typeof row.plate_number === "string") plates.set(row.id, row.plate_number)
+  }
+  return plates
+}
+
+async function routesByTrip(supabase: Awaited<ReturnType<typeof createClient>>, ids: string[]) {
+  const routes = new Map<string, { origin: string | null; destination: string | null }>()
+  const unique = [...new Set(ids)]
+  if (unique.length === 0) return routes
+  const { data, error } = await supabase.from("trips").select("id, origin_city, destination_city").in("id", unique)
+  if (error) throw new Error(error.message)
+  for (const value of data ?? []) {
+    const row = objectRow(value)
+    if (typeof row.id !== "string") continue
+    routes.set(row.id, { origin: textOrNull(row.origin_city), destination: textOrNull(row.destination_city) })
+  }
+  return routes
 }

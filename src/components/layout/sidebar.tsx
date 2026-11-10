@@ -3,19 +3,21 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
+import { AdminProfile } from "@/components/layout/admin-profile"
 import { isActivePath, navItems } from "@/components/layout/nav-items"
 import { Separator } from "@/components/ui/separator"
 import { en } from "@/lib/i18n/en"
 import { cn } from "@/lib/utils"
 
-export function Sidebar() {
+export function Sidebar({ name }: { name: string }) {
   return (
-    <aside className="hidden w-60 shrink-0 flex-col border-r bg-sidebar text-sidebar-foreground md:flex">
+    <aside className="sticky top-0 hidden h-svh w-60 shrink-0 flex-col overflow-x-hidden border-r bg-sidebar text-sidebar-foreground md:flex">
       <div className="px-4 py-5 text-lg font-semibold tracking-wide">{en.brand}</div>
       <Separator className="bg-sidebar-border" />
-      <div className="p-2">
+      <div className="min-h-0 flex-1 overflow-y-auto p-2">
         <DashboardNav tone="inverse" />
       </div>
+      <AdminProfile name={name} tone="inverse" />
     </aside>
   )
 }
@@ -50,8 +52,8 @@ export function DashboardNav({
                   : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
             )}
           >
-            <Icon className="size-4" />
-            {item.title}
+            <Icon className="size-4 shrink-0" />
+            <span className="min-w-0 truncate">{item.title}</span>
           </Link>
         )
       })}

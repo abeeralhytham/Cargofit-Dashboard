@@ -1,7 +1,6 @@
 "use client"
 
 import { useState, type FormEvent } from "react"
-import { useRouter } from "next/navigation"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -10,7 +9,6 @@ import { en } from "@/lib/i18n/en"
 import { createClient } from "@/lib/supabase/client"
 
 export function LoginForm() {
-  const router = useRouter()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [error, setError] = useState<string | null>(null)
@@ -20,21 +18,28 @@ export function LoginForm() {
     event.preventDefault()
     setPending(true)
     setError(null)
+    let leaving = false
 
-    const supabase = createClient()
-    const { error: signInError } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    })
+    try {
+      const supabase = createClient()
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      })
 
-    if (signInError) {
+      if (signInError) {
+        setError(en.login.failed)
+        return
+      }
+
+      leaving = true
+      window.location.assign(new URL("/", window.location.origin).href)
+    } catch {
+      leaving = false
       setError(en.login.failed)
-      setPending(false)
-      return
+    } finally {
+      if (!leaving) setPending(false)
     }
-
-    router.push("/")
-    router.refresh()
   }
 
   return (

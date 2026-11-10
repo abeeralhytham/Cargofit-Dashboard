@@ -25,12 +25,14 @@ export function AccountStatusDialog({
   accountStatus,
   preview = false,
   previewActiveShipmentCount = 0,
+  triggerClassName,
 }: {
   userId: string
   fullName: string
   accountStatus: AccountStatus
   preview?: boolean
   previewActiveShipmentCount?: number
+  triggerClassName?: string
 }) {
   const router = useRouter()
   const nextStatus: AccountStatus = accountStatus === "active" ? "suspended" : "active"
@@ -95,7 +97,12 @@ export function AccountStatusDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger
-        render={<Button variant={nextStatus === "suspended" ? "destructive" : "outline"} />}
+        render={
+          <Button
+            variant={nextStatus === "suspended" ? "destructive" : "outline"}
+            className={nextStatus === "suspended" ? undefined : triggerClassName}
+          />
+        }
       >
         {label}
       </DialogTrigger>
