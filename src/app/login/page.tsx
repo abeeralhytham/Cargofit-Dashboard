@@ -1,5 +1,6 @@
 import { Suspense } from "react"
 import { redirect } from "next/navigation"
+import { connection } from "next/server"
 
 import { LoginForm } from "@/app/login/login-form"
 import {
@@ -32,6 +33,8 @@ async function LoginScreen({
 }: {
   searchParams: Promise<{ error?: string | string[] }>
 }) {
+  await connection()
+
   // PREVIEW: notice, disabled sign-in form, and the preview button
   if (isPreviewAllowed()) {
     return <LoginCard preview />

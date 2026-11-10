@@ -1,5 +1,6 @@
 import { Suspense, type ReactNode } from "react"
 import { redirect } from "next/navigation"
+import { connection } from "next/server"
 
 import { cookies } from "next/headers"
 
@@ -21,6 +22,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 }
 
 async function DashboardShell({ children }: { children: ReactNode }) {
+  await connection()
+
   // PREVIEW: skip getUser and is_admin until the public keys exist
   if (!isSupabaseConfigured()) {
     const cookieStore = await cookies()
