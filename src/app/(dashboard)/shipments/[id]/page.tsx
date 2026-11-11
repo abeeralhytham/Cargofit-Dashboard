@@ -2,6 +2,7 @@ import { notFound } from "next/navigation"
 import { connection } from "next/server"
 import { Suspense, type ReactNode } from "react"
 
+import { CancelShipmentDialog } from "@/components/shipments/cancel-shipment-dialog"
 import { EmptyState } from "@/components/shared/empty-state"
 import { PageHeader } from "@/components/shared/page-header"
 import { StatusBadge } from "@/components/shared/status-badge"
@@ -67,6 +68,8 @@ function ShipmentView({ shipment }: { shipment: ShipmentDetail }) {
   const copy = en.pages.shipmentDetails
   const headClass = "h-11 px-4 text-xs font-medium tracking-wide text-muted-foreground"
   const cellClass = "px-4 py-3"
+  const canCancel =
+    shipment.status === "open" || shipment.status === "offered" || shipment.status === "confirmed"
 
   return (
     <>
@@ -87,6 +90,7 @@ function ShipmentView({ shipment }: { shipment: ShipmentDetail }) {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {canCancel ? <CancelShipmentDialog requestId={shipment.id} status={shipment.status} /> : null}
           <StatusBadge group="request_status" value={shipment.status} />
           {shipment.late_cancellation ? (
             <Badge variant="outline">{copy.lateCancellation}</Badge>
