@@ -177,15 +177,23 @@ export default async function UsersPage({
                       {formatDate(row.created_at)}
                     </TableCell>
                     <TableCell className={cn(cellClass, "text-right")}>
-                      {canChange ? (
-                        <AccountStatusDialog
-                          userId={row.id}
-                          fullName={row.full_name || empty}
-                          accountStatus={row.account_status}
-                          preview={preview}
-                          previewActiveShipmentCount={activeShipments[row.id] ?? 0}
-                        />
-                      ) : null}
+                      <div className="flex flex-wrap items-center justify-end gap-2">
+                        <Link
+                          href={`/users/${row.id}`}
+                          className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+                        >
+                          {copy.viewDetails}
+                        </Link>
+                        {canChange ? (
+                          <AccountStatusDialog
+                            userId={row.id}
+                            fullName={row.full_name || empty}
+                            accountStatus={row.account_status}
+                            preview={preview}
+                            previewActiveShipmentCount={activeShipments[row.id] ?? 0}
+                          />
+                        ) : null}
+                      </div>
                     </TableCell>
                   </TableRow>
                 )

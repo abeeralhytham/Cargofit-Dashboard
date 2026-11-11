@@ -1,10 +1,12 @@
 import { createServerClient } from "@supabase/ssr"
 import { cookies } from "next/headers"
+import { connection } from "next/server"
 
 import { isSupabaseConfigured } from "@/lib/supabase/config"
 import { getSupabaseEnv } from "@/lib/supabase/env"
 
 export async function createClient() {
+  await connection()
   const cookieStore = await cookies()
 
   // PREVIEW: do not construct a server client when the public keys are missing
