@@ -1,8 +1,10 @@
 import {
+  Calendar,
   HandCoins,
   LayoutDashboard,
   Package,
   Route,
+  Settings,
   Truck,
   Users,
   type LucideIcon,
@@ -23,6 +25,8 @@ export const navItems: NavItem[] = [
   { title: en.nav.trips, href: "/trips", icon: Route },
   { title: en.nav.vehicles, href: "/vehicles", icon: Truck },
   { title: en.nav.offers, href: "/offers", icon: HandCoins },
+  { title: en.nav.calendar, href: "/calendar", icon: Calendar },
+  { title: en.nav.settings, href: "/settings", icon: Settings },
 ]
 
 export function isActivePath(pathname: string, href: string) {
