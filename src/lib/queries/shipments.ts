@@ -153,3 +153,164 @@ export async function listShipments(filters: ShipmentListFilters): Promise<Shipm
 
   return { rows, count: count ?? rows.length }
 }
+
+type PackageRow = Database["public"]["Tables"]["packages"]["Row"]
+type OfferRow = Database["public"]["Tables"]["offers"]["Row"]
+type TripRow = Database["public"]["Tables"]["trips"]["Row"]
+type VehicleRow = Database["public"]["Tables"]["vehicles"]["Row"]
+type HistoryRow = Database["public"]["Tables"]["status_history"]["Row"]
+
+export type ShipmentPackage = Pick<
+  PackageRow,
+  | "id"
+  | "description"
+  | "length_cm"
+  | "width_cm"
+  | "height_cm"
+  | "weight_kg"
+  | "quantity"
+  | "dimension_source"
+>
+
+export type ShipmentOffer = {
+  id: OfferRow["id"]
+  accepted: boolean
+  carrier_name: ProfileRow["full_name"]
+  vehicle_type: VehicleRow["vehicle_type"]
+  trip_origin: TripRow["origin_city"]
+  trip_destination: TripRow["destination_city"]
+  departure_date: TripRow["departure_date"]
+  price_sar: OfferRow["price_sar"]
+  proposed_pickup_at: OfferRow["proposed_pickup_at"]
+  status: OfferRow["status"]
+}
+
+export type ShipmentHistoryEntry = {
+  id: HistoryRow["id"]
+  status: HistoryRow["status"]
+  changed_at: HistoryRow["changed_at"]
+  changed_by_name: string
+  note: HistoryRow["note"]
+}
+
+export type ShipmentDetail = Pick<
+  ShipmentRequestRow,
+  | "id"
+  | "pickup_address"
+  | "pickup_city"
+  | "pickup_lat"
+  | "pickup_lng"
+  | "destination_address"
+  | "destination_city"
+  | "destination_lat"
+  | "destination_lng"
+  | "preferred_pickup_date"
+  | "status"
+  | "created_at"
+  | "updated_at"
+  | "transport_document_no"
+  | "cancel_reason"
+  | "late_cancellation"
+> & {
+  customer_name: ProfileRow["full_name"]
+  customer_phone: ProfileRow["phone"]
+  cancelled_by_name: string | null
+  packages: ShipmentPackage[]
+  offers: ShipmentOffer[]
+  history: ShipmentHistoryEntry[]
+  totals: {
+    count: number
+    weightKg: number
+    volumeM3: number
+  }
+}
+
+const shipmentDetailSelect =
+  "id, pickup_address, pickup_city, pickup_lat, pickup_lng, destination_address, destination_city, destination_lat, destination_lng, preferred_pickup_date, status, created_at, updated_at, transport_document_no, cancel_reason, late_cancellation, accepted_offer_id, customer:profiles!shipment_requests_customer_id_fkey(full_name, phone), canceller:profiles!shipment_requests_cancelled_by_fkey(full_name), packages(id, description, length_cm, width_cm, height_cm, weight_kg, quantity, dimension_source), offers!offers_request_id_fkey(id, price_sar, proposed_pickup_at, status, carrier:profiles!offers_carrier_id_fkey(full_name), trip:trips!offers_trip_id_fkey(origin_city, destination_city, departure_date, vehicle:vehicles!trips_vehicle_id_fkey(vehicle_type))), status_history(id, status, note, changed_at, actor:profiles!status_history_changed_by_fkey(full_name))" as const
+
+function one<T>(value: T | T[] | null | undefined): T | null {
+  if (value == null) return null
+  return Array.isArray(value) ? (value[0] ?? null) : value
+}
+
+function text(value: string | null | undefined) {
+  return value ?? ""
+}
+
+export async function getShipment(id: string): Promise<ShipmentDetail | null> {
+  const supabase = await createClient()
+  const { data, error } = await supabase
+    .from("shipment_requests")
+    .select(shipmentDetailSelect)
+    .eq("id", id)
+    .order("changed_at", { referencedTable: "status_history", ascending: true })
+    .order("created_at", { referencedTable: "offers", ascending: false })
+    .maybeSingle()
+
+  if (error) throw new Error(error.message)
+  if (!data) return null
+
+  const customer = one(data.customer)
+  const canceller = one(data.canceller)
+  const packages = data.packages ?? []
+  const offers = (data.offers ?? []).map((offer) => {
+    const carrier = one(offer.carrier)
+    const trip = one(offer.trip)
+    const vehicle = one(trip?.vehicle ?? null)
+    return {
+      id: offer.id,
+      accepted: offer.id === data.accepted_offer_id,
+      carrier_name: text(carrier?.full_name),
+      vehicle_type: text(vehicle?.vehicle_type),
+      trip_origin: text(trip?.origin_city),
+      trip_destination: text(trip?.destination_city),
+      departure_date: text(trip?.departure_date),
+      price_sar: offer.price_sar,
+      proposed_pickup_at: offer.proposed_pickup_at,
+      status: offer.status,
+    }
+  })
+
+  const history = (data.status_history ?? []).map((entry) => ({
+    id: entry.id,
+    status: entry.status,
+    changed_at: entry.changed_at,
+    changed_by_name: text(one(entry.actor)?.full_name),
+    note: entry.note,
+  }))
+
+  let count = 0
+  let weightKg = 0
+  let volumeM3 = 0
+  for (const item of packages) {
+    count += item.quantity
+    weightKg += item.weight_kg * item.quantity
+    volumeM3 += (item.length_cm * item.width_cm * item.height_cm * item.quantity) / 1_000_000
+  }
+
+  return {
+    id: data.id,
+    pickup_address: data.pickup_address,
+    pickup_city: data.pickup_city,
+    pickup_lat: data.pickup_lat,
+    pickup_lng: data.pickup_lng,
+    destination_address: data.destination_address,
+    destination_city: data.destination_city,
+    destination_lat: data.destination_lat,
+    destination_lng: data.destination_lng,
+    preferred_pickup_date: data.preferred_pickup_date,
+    status: data.status,
+    created_at: data.created_at,
+    updated_at: data.updated_at,
+    transport_document_no: data.transport_document_no,
+    cancel_reason: data.cancel_reason,
+    late_cancellation: data.late_cancellation,
+    customer_name: text(customer?.full_name),
+    customer_phone: text(customer?.phone),
+    cancelled_by_name: canceller?.full_name ?? null,
+    packages,
+    offers,
+    history,
+    totals: { count, weightKg, volumeM3 },
+  }
+}
