@@ -35,7 +35,7 @@ export function BrandLogo({
     >
       <Image
         src={sources[variant]}
-        alt="CARGOFIT"
+        alt="Cargofit"
         width={artboard}
         height={artboard}
         unoptimized

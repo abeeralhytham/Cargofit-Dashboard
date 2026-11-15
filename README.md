@@ -1,6 +1,6 @@
-# CARGOFIT admin dashboard
+# Cargofit admin dashboard
 
-CARGOFIT is a shipment marketplace. This repository is the admin dashboard for the university senior project. Administrators sign in, then review users, shipment requests, trips, vehicles, and offers.
+Cargofit is a shipment marketplace. This repository is the admin dashboard for the university senior project. Administrators sign in, then review users, shipment requests, trips, vehicles, and offers.
 
 The database is Supabase. The database schema lives in the cargofit-database repository (supabase/migrations/). That schema is the source of truth for tables, columns, enum values, and functions. Row Level Security and the `SECURITY DEFINER` functions there enforce access. This app uses the anon key only.
 

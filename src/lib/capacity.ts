@@ -7,7 +7,7 @@
  * confirmed, picked_up, in_transit, or delivered.
  * Own load = capacity − booked − available, never below 0.
  * Fill rate = (capacity − available) / capacity.
- * CARGOFIT share = booked / capacity.
+ * Cargofit share = booked / capacity.
  */
 
 const bookedStatuses = new Set(["confirmed", "picked_up", "in_transit", "delivered"])

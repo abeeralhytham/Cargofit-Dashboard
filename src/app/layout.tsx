@@ -17,8 +17,8 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: "CARGOFIT",
-  description: "CARGOFIT admin dashboard",
+  title: "Cargofit",
+  description: "Cargofit admin dashboard",
 }
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
