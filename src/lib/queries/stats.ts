@@ -14,6 +14,7 @@ import { requestStatus, tripStatus } from "@/lib/constants"
 import { buildDemoOverview } from "@/lib/overview-demo-data"
 import { isPreviewAllowed } from "@/lib/preview"
 import { createClient } from "@/lib/supabase/server"
+import type { Database } from "@/types/database.types"
 
 const requestStatuses = [
   "open",
@@ -130,19 +131,53 @@ function textOrNull(value: unknown) {
   return typeof value === "string" ? value : null
 }
 
-async function countExact(
-  supabase: Awaited<ReturnType<typeof createClient>>,
-  table: "profiles" | "shipment_requests" | "trips",
-  column: "role" | "account_status" | "status",
-  value: string,
-) {
-  const { count, error } = await supabase
-    .from(table)
-    .select("id", { count: "exact", head: true })
-    .eq(column, value)
+type OverviewClient = Awaited<ReturnType<typeof createClient>>
+type PublicEnums = Database["public"]["Enums"]
 
-  if (error) throw new Error(error.message)
-  return count ?? 0
+type CountExactArgs =
+  | [supabase: OverviewClient, table: "profiles", column: "role", value: PublicEnums["user_role"]]
+  | [supabase: OverviewClient, table: "profiles", column: "account_status", value: PublicEnums["account_status"]]
+  | [supabase: OverviewClient, table: "shipment_requests", column: "status", value: PublicEnums["request_status"]]
+  | [supabase: OverviewClient, table: "trips", column: "status", value: PublicEnums["trip_status"]]
+
+async function countExact(...args: CountExactArgs) {
+  const supabase = args[0]
+
+  switch (args[1]) {
+    case "profiles": {
+      if (args[2] === "role") {
+        const { count, error } = await supabase
+          .from("profiles")
+          .select("id", { count: "exact", head: true })
+          .eq("role", args[3])
+        if (error) throw new Error(error.message)
+        return count ?? 0
+      }
+
+      const { count, error } = await supabase
+        .from("profiles")
+        .select("id", { count: "exact", head: true })
+        .eq("account_status", args[3])
+      if (error) throw new Error(error.message)
+      return count ?? 0
+    }
+    case "shipment_requests": {
+      const { count, error } = await supabase
+        .from("shipment_requests")
+        .select("id", { count: "exact", head: true })
+        .eq("status", args[3])
+      if (error) throw new Error(error.message)
+      return count ?? 0
+    }
+    case "trips": {
+      const { count, error } = await supabase
+        .from("trips")
+        .select("id", { count: "exact", head: true })
+        .eq("status", args[3])
+      if (error) throw new Error(error.message)
+      return count ?? 0
+    }
+  }
 }
 
 async function latestRequests(
