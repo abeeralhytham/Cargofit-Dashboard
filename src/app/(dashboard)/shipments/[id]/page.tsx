@@ -3,6 +3,8 @@ import { connection } from "next/server"
 import { Suspense, type ReactNode } from "react"
 
 import { CancelShipmentDialog } from "@/components/shipments/cancel-shipment-dialog"
+import { RemoveCarrierDialog } from "@/components/shipments/remove-carrier-dialog"
+import { UpdateStatusDialog } from "@/components/shipments/update-status-dialog"
 import { EmptyState } from "@/components/shared/empty-state"
 import { PageHeader } from "@/components/shared/page-header"
 import { StatusBadge } from "@/components/shared/status-badge"
@@ -70,6 +72,11 @@ function ShipmentView({ shipment }: { shipment: ShipmentDetail }) {
   const cellClass = "px-4 py-3"
   const canCancel =
     shipment.status === "open" || shipment.status === "offered" || shipment.status === "confirmed"
+  const canRemoveCarrier = shipment.status === "confirmed"
+  const canUpdateStatus =
+    shipment.status === "confirmed" ||
+    shipment.status === "picked_up" ||
+    shipment.status === "in_transit"
 
   return (
     <>
@@ -90,6 +97,10 @@ function ShipmentView({ shipment }: { shipment: ShipmentDetail }) {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {canUpdateStatus ? (
+            <UpdateStatusDialog requestId={shipment.id} status={shipment.status} />
+          ) : null}
+          {canRemoveCarrier ? <RemoveCarrierDialog requestId={shipment.id} /> : null}
           {canCancel ? <CancelShipmentDialog requestId={shipment.id} status={shipment.status} /> : null}
           <StatusBadge group="request_status" value={shipment.status} />
           {shipment.late_cancellation ? (
