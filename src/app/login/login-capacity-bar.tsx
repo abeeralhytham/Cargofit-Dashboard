@@ -138,22 +138,27 @@ export function LoginCapacityBar({ className }: { className?: string }) {
   return (
     <div className={cn("flex w-full max-w-[420px] flex-col items-center gap-3", className)}>
       <div aria-hidden="true" className="flex w-full flex-col items-center gap-3" style={{ opacity }}>
-        <p className="text-4xl font-semibold tracking-tight tabular-nums">{withPercent(en.login.full, fullShown)}</p>
-        <div className="flex h-5 w-full overflow-hidden rounded-full bg-sidebar-foreground/15 ring-1 ring-sidebar-foreground/20">
-          <div className="h-full bg-sidebar-foreground" style={{ width: `${CARRIER}%` }} />
-          <div className="h-full bg-sidebar-active" style={{ width: `${fit}%` }} />
+        <p className="text-4xl font-semibold tracking-tight text-foreground tabular-nums">
+          {withPercent(en.login.full, fullShown)}
+        </p>
+        <div className="flex h-5 w-full overflow-hidden rounded-full bg-muted ring-1 ring-foreground/10">
+          <div className="h-full bg-foreground" style={{ width: `${CARRIER}%` }} />
+          <div
+            className="h-full bg-accent shadow-[inset_0_0_0_1px_var(--foreground)]"
+            style={{ width: `${fit}%` }}
+          />
         </div>
-        <ul className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm text-sidebar-foreground/90">
+        <ul className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm text-foreground/90">
           <li className="flex items-center gap-2">
-            <span className="size-2.5 rounded-full bg-sidebar-foreground" />
+            <span className="size-2.5 rounded-full bg-foreground" />
             {withPercent(en.login.carrierLoad, CARRIER)}
           </li>
           <li className="flex items-center gap-2">
-            <span className="size-2.5 rounded-full bg-sidebar-active" />
+            <span className="size-2.5 rounded-full bg-accent shadow-[inset_0_0_0_1px_var(--foreground)]" />
             {withPercent(en.login.filledByCargofit, fitShown)}
           </li>
           <li className="flex items-center gap-2">
-            <span className="size-2.5 rounded-full bg-sidebar-foreground/25 ring-1 ring-sidebar-foreground/40" />
+            <span className="size-2.5 rounded-full bg-muted ring-1 ring-foreground/25" />
             {withPercent(en.login.emptySpace, emptyShown)}
           </li>
         </ul>

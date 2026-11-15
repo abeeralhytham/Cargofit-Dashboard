@@ -12,9 +12,8 @@ const mark = { x: 380, y: 400, width: 740, height: 700 }
 
 const sources = {
   onLight: "/logo-text.svg",
-  onDark: "/logo-text-on-dark.svg",
+  onDark: "/logo-text-light.svg",
   mark: "/logo.svg",
-  markOnDark: "/logo-on-dark.svg",
 } as const
 
 export function BrandLogo({
@@ -26,7 +25,7 @@ export function BrandLogo({
   className?: string
   priority?: boolean
 }) {
-  const frame = variant === "mark" || variant === "markOnDark" ? mark : lockup
+  const frame = variant === "mark" ? mark : lockup
 
   return (
     <span
