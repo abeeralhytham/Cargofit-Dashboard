@@ -3,6 +3,7 @@ import { redirect } from "next/navigation"
 import { connection } from "next/server"
 
 import { LoginForm } from "@/app/login/login-form"
+import { BrandLogo } from "@/components/layout/brand-logo"
 import {
   Card,
   CardContent,
@@ -66,6 +67,7 @@ function LoginCard({
     <div className="flex flex-1 items-center justify-center p-6">
       <Card className="w-full max-w-sm">
         <CardHeader>
+          <BrandLogo variant="onLight" className="mb-2 w-full" priority />
           <CardTitle>{en.login.title}</CardTitle>
           <CardDescription>{en.login.description}</CardDescription>
         </CardHeader>
