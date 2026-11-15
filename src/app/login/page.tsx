@@ -2,8 +2,10 @@ import { Suspense } from "react"
 import { redirect } from "next/navigation"
 import { connection } from "next/server"
 
+import { LoginCapacityBar } from "@/app/login/login-capacity-bar"
 import { LoginForm } from "@/app/login/login-form"
 import { BrandLogo } from "@/components/layout/brand-logo"
+import { Button } from "@/components/ui/button"
 import {
   Card,
   CardContent,
@@ -64,41 +66,50 @@ function LoginCard({
   error?: string
 }) {
   return (
-    <div className="flex flex-1 items-center justify-center p-6">
-      <Card className="w-full max-w-sm">
-        <CardHeader>
-          <BrandLogo variant="onLight" className="mb-2 w-full" priority />
-          <CardTitle>{en.login.title}</CardTitle>
-          <CardDescription>{en.login.description}</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          {preview ? <p className="text-sm text-muted-foreground">{en.preview.notice}</p> : null}
-          {error === "not-admin" ? (
-            <p className="text-sm text-destructive">{en.login.notAdmin}</p>
-          ) : null}
-          <fieldset disabled={preview} className="min-w-0">
-            <LoginForm />
-          </fieldset>
-          {preview ? (
-            <form action="/auth/preview" method="post">
-              <button
-                type="submit"
-                className="inline-flex h-8 w-full items-center justify-center rounded-lg bg-primary px-2.5 text-sm font-medium text-primary-foreground"
-              >
-                {en.preview.enter}
-              </button>
-            </form>
-          ) : null}
-        </CardContent>
-      </Card>
+    <div className="flex min-h-svh w-full flex-1 flex-col lg:flex-row">
+      <section className="flex items-center justify-center bg-sidebar text-sidebar-foreground lg:w-1/2">
+        <div className="flex w-full max-w-[480px] flex-col items-center px-6 py-5 text-center lg:gap-8 lg:px-0 lg:py-12">
+          <BrandLogo variant="onDark" priority className="w-40 lg:w-[260px]" />
+          <div className="hidden w-full flex-col items-center gap-3 lg:flex">
+            <p className="text-3xl font-semibold tracking-tight text-balance">{en.login.headline}</p>
+            <p className="text-sm leading-6 text-sidebar-foreground/80">{en.login.tagline}</p>
+          </div>
+          <p className="sr-only">{en.login.capacitySummary}</p>
+          <LoginCapacityBar className="hidden lg:flex" />
+        </div>
+      </section>
+      <div className="flex flex-1 items-center justify-center bg-background px-4 py-8 sm:px-6">
+        <Card className="w-full max-w-[400px]">
+          <CardHeader>
+            <CardTitle className="text-xl">{en.login.title}</CardTitle>
+            <CardDescription>{en.login.description}</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            {preview ? <p className="text-sm text-muted-foreground">{en.preview.notice}</p> : null}
+            <fieldset disabled={preview} className="min-w-0">
+              <LoginForm notAdmin={error === "not-admin"} />
+            </fieldset>
+            {preview ? (
+              <form action="/auth/preview" method="post">
+                <Button type="submit" variant="outline" className="w-full">
+                  {en.preview.enter}
+                </Button>
+              </form>
+            ) : null}
+          </CardContent>
+        </Card>
+      </div>
     </div>
   )
 }
 
 function LoginFallback() {
   return (
-    <div className="flex flex-1 items-center justify-center p-6">
-      <Skeleton className="h-64 w-full max-w-sm" />
+    <div className="flex min-h-svh flex-1 flex-col lg:flex-row">
+      <div className="bg-sidebar px-6 py-5 lg:w-1/2" />
+      <div className="flex flex-1 items-center justify-center p-6">
+        <Skeleton className="h-80 w-full max-w-[400px]" />
+      </div>
     </div>
   )
 }
