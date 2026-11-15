@@ -5,6 +5,7 @@
  * Paginate lists with .range() — 20 rows per page.
  */
 
+import { measurePackages, tripCapacity, type CapacityShipment, type TripCapacity } from "@/lib/capacity"
 import { createClient } from "@/lib/supabase/server"
 import type { Database } from "@/types/database.types"
 
@@ -40,6 +41,7 @@ export type TripListRow = Pick<
 > & {
   carrier_name: ProfileRow["full_name"]
   plate_number: VehicleRow["plate_number"]
+  capacity: TripCapacity
 }
 
 export type TripListResult = {
@@ -54,6 +56,8 @@ export type TripShipment = {
   destination_city: RequestRow["destination_city"]
   customer_name: ProfileRow["full_name"]
   request_status: RequestRow["status"]
+  volumeM3: number
+  weightKg: number
 }
 
 export type TripOtherOffer = {
@@ -86,13 +90,14 @@ export type TripDetail = Pick<
   > | null
   shipments: TripShipment[]
   otherOffers: TripOtherOffer[]
+  capacity: TripCapacity
 }
 
 const tripListSelect =
-  "id, origin_city, destination_city, departure_date, arrival_date, available_weight_kg, available_volume_m3, origin_radius_km, destination_radius_km, status, carrier:profiles!trips_carrier_id_fkey(full_name), vehicle:vehicles!trips_vehicle_id_fkey(plate_number)" as const
+  "id, origin_city, destination_city, departure_date, arrival_date, available_weight_kg, available_volume_m3, origin_radius_km, destination_radius_km, status, carrier:profiles!trips_carrier_id_fkey(full_name), vehicle:vehicles!trips_vehicle_id_fkey(plate_number, cargo_length_cm, cargo_width_cm, cargo_height_cm, max_payload_kg), offers!offers_trip_id_fkey(id, request:shipment_requests!offers_request_id_fkey(status, accepted_offer_id, packages(length_cm, width_cm, height_cm, weight_kg, quantity)))" as const
 
 const tripDetailSelect =
-  "id, origin_city, destination_city, departure_date, arrival_date, available_weight_kg, available_volume_m3, origin_radius_km, destination_radius_km, status, created_at, carrier:profiles!trips_carrier_id_fkey(full_name), vehicle:vehicles!trips_vehicle_id_fkey(plate_number, vehicle_type, cargo_length_cm, cargo_width_cm, cargo_height_cm, max_payload_kg), offers!offers_trip_id_fkey(id, price_sar, status, request:shipment_requests!offers_request_id_fkey(id, pickup_city, destination_city, status, accepted_offer_id, customer:profiles!shipment_requests_customer_id_fkey(full_name)))" as const
+  "id, origin_city, destination_city, departure_date, arrival_date, available_weight_kg, available_volume_m3, origin_radius_km, destination_radius_km, status, created_at, carrier:profiles!trips_carrier_id_fkey(full_name), vehicle:vehicles!trips_vehicle_id_fkey(plate_number, vehicle_type, cargo_length_cm, cargo_width_cm, cargo_height_cm, max_payload_kg), offers!offers_trip_id_fkey(id, price_sar, status, request:shipment_requests!offers_request_id_fkey(id, pickup_city, destination_city, status, accepted_offer_id, packages(length_cm, width_cm, height_cm, weight_kg, quantity), customer:profiles!shipment_requests_customer_id_fkey(full_name)))" as const
 
 function isTripStatus(value: string): value is TripStatus {
   return tripStatuses.some((status) => status === value)
@@ -128,6 +133,54 @@ function text(value: string | null | undefined) {
   return value ?? ""
 }
 
+function acceptedShipments(
+  offers: {
+    id: string
+    request:
+      | {
+          status: string
+          accepted_offer_id: string | null
+          packages: CapacityShipment["packages"]
+        }
+      | {
+          status: string
+          accepted_offer_id: string | null
+          packages: CapacityShipment["packages"]
+        }[]
+      | null
+  }[],
+): CapacityShipment[] {
+  const shipments: CapacityShipment[] = []
+  for (const offer of offers) {
+    const request = one(offer.request)
+    if (!request || request.accepted_offer_id !== offer.id) continue
+    shipments.push({ status: request.status, packages: request.packages ?? [] })
+  }
+  return shipments
+}
+
+function capacityFor(
+  vehicle: {
+    cargo_length_cm: number
+    cargo_width_cm: number
+    cargo_height_cm: number
+    max_payload_kg: number
+  } | null,
+  availableVolumeM3: number,
+  availableWeightKg: number,
+  shipments: CapacityShipment[],
+) {
+  return tripCapacity({
+    cargoLengthCm: vehicle?.cargo_length_cm ?? 0,
+    cargoWidthCm: vehicle?.cargo_width_cm ?? 0,
+    cargoHeightCm: vehicle?.cargo_height_cm ?? 0,
+    maxPayloadKg: vehicle?.max_payload_kg ?? 0,
+    availableVolumeM3,
+    availableWeightKg,
+    shipments,
+  })
+}
+
 export async function listTrips(filters: TripListFilters): Promise<TripListResult> {
   const supabase = await createClient()
   const from = (filters.page - 1) * tripsPageSize
@@ -145,6 +198,7 @@ export async function listTrips(filters: TripListFilters): Promise<TripListResul
   const rows = (data ?? []).map((row) => {
     const carrier = one(row.carrier)
     const vehicle = one(row.vehicle)
+    const shipments = acceptedShipments(row.offers ?? [])
     return {
       id: row.id,
       origin_city: row.origin_city,
@@ -158,6 +212,7 @@ export async function listTrips(filters: TripListFilters): Promise<TripListResul
       status: row.status,
       carrier_name: text(carrier?.full_name),
       plate_number: text(vehicle?.plate_number),
+      capacity: capacityFor(vehicle, row.available_volume_m3, row.available_weight_kg, shipments),
     }
   })
 
@@ -180,6 +235,7 @@ export async function getTrip(id: string): Promise<TripDetail | null> {
   const vehicleRow = one(data.vehicle)
   const shipments: TripShipment[] = []
   const otherOffers: TripOtherOffer[] = []
+  const booked: CapacityShipment[] = []
 
   for (const offer of data.offers ?? []) {
     const request = one(offer.request)
@@ -188,6 +244,9 @@ export async function getTrip(id: string): Promise<TripDetail | null> {
     const destination = text(request?.destination_city)
 
     if (request && request.accepted_offer_id === offer.id) {
+      const packages = request.packages ?? []
+      const cargo = measurePackages(packages)
+      booked.push({ status: request.status, packages })
       shipments.push({
         offer_id: offer.id,
         request_id: request.id,
@@ -195,6 +254,8 @@ export async function getTrip(id: string): Promise<TripDetail | null> {
         destination_city: destination,
         customer_name: text(customer?.full_name),
         request_status: request.status,
+        volumeM3: cargo.volumeM3,
+        weightKg: cargo.weightKg,
       })
       continue
     }
@@ -234,5 +295,11 @@ export async function getTrip(id: string): Promise<TripDetail | null> {
       : null,
     shipments,
     otherOffers,
+    capacity: capacityFor(
+      vehicleRow,
+      data.available_volume_m3,
+      data.available_weight_kg,
+      booked,
+    ),
   }
 }

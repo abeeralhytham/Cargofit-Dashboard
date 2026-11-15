@@ -3,6 +3,7 @@ import { notFound } from "next/navigation"
 import { connection } from "next/server"
 import { Suspense, type ReactNode } from "react"
 
+import { CapacityBar, formatCapacityShare } from "@/components/trips/capacity-bar"
 import { EmptyState } from "@/components/shared/empty-state"
 import { PageHeader } from "@/components/shared/page-header"
 import { StatusBadge } from "@/components/shared/status-badge"
@@ -18,6 +19,7 @@ import { formatDate, formatDimensions, formatKg, formatSAR, formatVolume } from 
 import { en } from "@/lib/i18n/en"
 import { isPreviewAllowed } from "@/lib/preview"
 import { getTrip, type TripDetail } from "@/lib/queries/trips"
+import { cn } from "@/lib/utils"
 
 const empty = "—"
 
@@ -111,6 +113,19 @@ function TripView({ trip }: { trip: TripDetail }) {
         )}
       </Section>
 
+      <Section title={copy.capacity}>
+        <div className="flex flex-col gap-5">
+          <CapacityBar axis={trip.capacity.volume} kind="volume" />
+          <CapacityBar axis={trip.capacity.weight} kind="weight" />
+          <p className="text-sm">
+            {copy.cargofitFilled.replace(
+              "{percent}",
+              formatCapacityShare(trip.capacity.volume.cargofitShare),
+            )}
+          </p>
+        </div>
+      </Section>
+
       <Section title={copy.shipments} flush>
         {trip.shipments.length === 0 ? (
           <p className="px-4 py-6 text-sm text-muted-foreground md:px-5">{copy.noShipments}</p>
@@ -121,6 +136,9 @@ function TripView({ trip }: { trip: TripDetail }) {
                 <TableHead className={headClass}>{copy.shipmentColumns.route}</TableHead>
                 <TableHead className={headClass}>{copy.shipmentColumns.customer}</TableHead>
                 <TableHead className={headClass}>{copy.shipmentColumns.status}</TableHead>
+                <TableHead className={headClass}>{copy.shipmentColumns.volume}</TableHead>
+                <TableHead className={headClass}>{copy.shipmentColumns.weight}</TableHead>
+                <TableHead className={headClass}>{copy.shipmentColumns.share}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -137,6 +155,27 @@ function TripView({ trip }: { trip: TripDetail }) {
                   <TableCell className={cellClass}>{shipment.customer_name || empty}</TableCell>
                   <TableCell className={cellClass}>
                     <StatusBadge group="request_status" value={shipment.request_status} />
+                  </TableCell>
+                  <TableCell className={cn(cellClass, "text-muted-foreground")}>
+                    {formatVolume(shipment.volumeM3)}
+                  </TableCell>
+                  <TableCell className={cn(cellClass, "text-muted-foreground")}>
+                    {formatKg(shipment.weightKg)}
+                  </TableCell>
+                  <TableCell className={cellClass}>
+                    {copy.shipmentColumns.volume}{" "}
+                    {formatCapacityShare(
+                      trip.capacity.volume.capacity > 0
+                        ? shipment.volumeM3 / trip.capacity.volume.capacity
+                        : 0,
+                    )}
+                    {" · "}
+                    {copy.shipmentColumns.weight}{" "}
+                    {formatCapacityShare(
+                      trip.capacity.weight.capacity > 0
+                        ? shipment.weightKg / trip.capacity.weight.capacity
+                        : 0,
+                    )}
                   </TableCell>
                 </TableRow>
               ))}

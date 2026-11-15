@@ -3,6 +3,7 @@ import { redirect } from "next/navigation"
 import { connection } from "next/server"
 import { Suspense } from "react"
 
+import { CapacityBar } from "@/components/trips/capacity-bar"
 import { TripFilters } from "@/components/trips/trip-filters"
 import { EmptyState } from "@/components/shared/empty-state"
 import { PageHeader } from "@/components/shared/page-header"
@@ -108,6 +109,7 @@ async function TripsList({
                 <TableHead className={headClass}>{copy.columns.originRadius}</TableHead>
                 <TableHead className={headClass}>{copy.columns.destinationRadius}</TableHead>
                 <TableHead className={headClass}>{copy.columns.status}</TableHead>
+                <TableHead className={headClass}>{copy.columns.capacity}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -140,6 +142,9 @@ async function TripsList({
                   </TableCell>
                   <TableCell className={cellClass}>
                     <StatusBadge group="trip_status" value={row.status} />
+                  </TableCell>
+                  <TableCell className={cellClass}>
+                    <CapacityBar axis={row.capacity.volume} kind="volume" compact />
                   </TableCell>
                 </TableRow>
               ))}
