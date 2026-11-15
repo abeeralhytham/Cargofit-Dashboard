@@ -70,14 +70,6 @@ function ShipmentView({ shipment }: { shipment: ShipmentDetail }) {
   const copy = en.pages.shipmentDetails
   const headClass = "h-11 px-4 text-xs font-medium tracking-wide text-muted-foreground"
   const cellClass = "px-4 py-3"
-  const canCancel =
-    shipment.status === "open" || shipment.status === "offered" || shipment.status === "confirmed"
-  const canRemoveCarrier = shipment.status === "confirmed"
-  const canUpdateStatus =
-    shipment.status === "confirmed" ||
-    shipment.status === "picked_up" ||
-    shipment.status === "in_transit"
-
   return (
     <>
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -97,11 +89,17 @@ function ShipmentView({ shipment }: { shipment: ShipmentDetail }) {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {canUpdateStatus ? (
+          {shipment.status === "confirmed" ||
+          shipment.status === "picked_up" ||
+          shipment.status === "in_transit" ? (
             <UpdateStatusDialog requestId={shipment.id} status={shipment.status} />
           ) : null}
-          {canRemoveCarrier ? <RemoveCarrierDialog requestId={shipment.id} /> : null}
-          {canCancel ? <CancelShipmentDialog requestId={shipment.id} status={shipment.status} /> : null}
+          {shipment.status === "confirmed" ? <RemoveCarrierDialog requestId={shipment.id} /> : null}
+          {shipment.status === "open" ||
+          shipment.status === "offered" ||
+          shipment.status === "confirmed" ? (
+            <CancelShipmentDialog requestId={shipment.id} status={shipment.status} />
+          ) : null}
           <StatusBadge group="request_status" value={shipment.status} />
           {shipment.late_cancellation ? (
             <Badge variant="outline">{copy.lateCancellation}</Badge>
