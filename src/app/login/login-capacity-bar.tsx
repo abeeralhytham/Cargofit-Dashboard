@@ -136,15 +136,15 @@ export function LoginCapacityBar({ className }: { className?: string }) {
   const fullShown = CARRIER + fitShown
 
   return (
-    <div className={cn("flex w-full max-w-[420px] flex-col items-center gap-3", className)}>
+    <div className={cn("flex w-full max-w-none flex-col items-center gap-3 md:max-w-[420px]", className)}>
       <div aria-hidden="true" className="flex w-full flex-col items-center gap-3" style={{ opacity }}>
-        <p className="text-4xl font-semibold tracking-tight text-foreground tabular-nums">
+        <p className="text-3xl font-semibold tracking-tight text-foreground tabular-nums md:text-4xl">
           {withPercent(en.login.full, fullShown)}
         </p>
         <div className="flex h-5 w-full overflow-hidden rounded-full bg-muted ring-1 ring-foreground/10">
           <div className="h-full bg-foreground" style={{ width: `${CARRIER}%` }} />
           <div
-            className="h-full bg-accent shadow-[inset_0_0_0_1px_var(--foreground)]"
+            className="h-full bg-[#D9FA57] shadow-[inset_0_0_0_1px_#102D35]"
             style={{ width: `${fit}%` }}
           />
         </div>
@@ -154,7 +154,7 @@ export function LoginCapacityBar({ className }: { className?: string }) {
             {withPercent(en.login.carrierLoad, CARRIER)}
           </li>
           <li className="flex items-center gap-2">
-            <span className="size-2.5 rounded-full bg-accent shadow-[inset_0_0_0_1px_var(--foreground)]" />
+            <span className="size-2.5 rounded-full bg-[#D9FA57]" />
             {withPercent(en.login.filledByCargofit, fitShown)}
           </li>
           <li className="flex items-center gap-2">

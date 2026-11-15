@@ -66,19 +66,21 @@ function LoginCard({
   error?: string
 }) {
   return (
-    <div className="flex min-h-svh w-full flex-1 flex-col lg:flex-row">
-      <section className="flex items-center justify-center bg-background text-foreground lg:w-1/2">
-        <div className="flex w-full max-w-[480px] flex-col items-center px-6 py-5 text-center lg:gap-8 lg:px-0 lg:py-12">
-          <BrandLogo variant="onLight" priority className="w-40 lg:w-[260px]" />
-          <div className="hidden w-full flex-col items-center gap-3 lg:flex">
-            <p className="text-3xl font-semibold tracking-tight text-balance">{en.login.headline}</p>
+    <div className="flex min-h-svh w-full flex-1 flex-col md:flex-row">
+      <section className="flex w-full items-center justify-center bg-background text-foreground md:w-1/2">
+        <div className="flex w-full max-w-[480px] flex-col items-center gap-5 px-6 py-8 text-center md:gap-8 md:px-0 md:py-12">
+          <BrandLogo variant="onLight" priority className="w-48 md:w-[260px]" />
+          <div className="flex w-full flex-col items-center gap-2 md:gap-3">
+            <p className="text-2xl font-semibold tracking-tight text-balance md:text-3xl">
+              {en.login.headline}
+            </p>
             <p className="text-sm leading-6 text-foreground/80">{en.login.tagline}</p>
           </div>
           <p className="sr-only">{en.login.capacitySummary}</p>
-          <LoginCapacityBar className="hidden lg:flex" />
+          <LoginCapacityBar />
         </div>
       </section>
-      <div className="flex flex-1 items-center justify-center bg-sidebar px-4 py-8 sm:px-6">
+      <div className="flex w-full flex-1 items-center justify-center bg-sidebar px-4 py-8 sm:px-6 md:w-1/2">
         <Card className="w-full max-w-[400px]">
           <CardHeader>
             <CardTitle className="text-xl">{en.login.title}</CardTitle>
@@ -105,9 +107,9 @@ function LoginCard({
 
 function LoginFallback() {
   return (
-    <div className="flex min-h-svh flex-1 flex-col lg:flex-row">
-      <div className="bg-background px-6 py-5 lg:w-1/2" />
-      <div className="flex flex-1 items-center justify-center bg-sidebar p-6">
+    <div className="flex min-h-svh flex-1 flex-col md:flex-row">
+      <div className="w-full bg-background px-6 py-8 md:w-1/2" />
+      <div className="flex w-full flex-1 items-center justify-center bg-sidebar p-6 md:w-1/2">
         <Skeleton className="h-80 w-full max-w-[400px]" />
       </div>
     </div>
