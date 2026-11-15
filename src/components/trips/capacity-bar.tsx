@@ -37,7 +37,7 @@ export function CapacityBar({
   const summary = `${copy.ownLoad} ${format(axis.own)}. ${copy.booked} ${format(axis.booked)}. ${copy.emptySpace} ${format(axis.available)}. ${copy.fillRate} ${formatCapacityShare(axis.fillRate)}.`
 
   return (
-    <div className={compact ? "min-w-36" : undefined}>
+    <div className={compact ? "min-w-36 tabular-nums" : "tabular-nums"}>
       {compact ? null : (
         <div className="mb-1.5 flex items-center justify-between gap-3 text-sm">
           <span className="font-medium">{kind === "volume" ? copy.volume : copy.weight}</span>

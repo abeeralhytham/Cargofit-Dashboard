@@ -71,7 +71,7 @@ function LoginCard({
         <div className="flex w-full max-w-[480px] flex-col items-center gap-5 px-6 py-8 text-center md:gap-8 md:px-0 md:py-12">
           <BrandLogo variant="onLight" priority className="w-48 md:w-[260px]" />
           <div className="flex w-full flex-col items-center gap-2 md:gap-3">
-            <p className="text-2xl font-semibold tracking-tight text-balance md:text-3xl">
+            <p className="font-brand text-2xl font-semibold tracking-tight text-balance md:text-3xl">
               {en.login.headline}
             </p>
             <p className="text-sm leading-6 text-foreground/80">{en.login.tagline}</p>

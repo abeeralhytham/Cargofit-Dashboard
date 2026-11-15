@@ -137,8 +137,8 @@ export function LoginCapacityBar({ className }: { className?: string }) {
 
   return (
     <div className={cn("flex w-full max-w-none flex-col items-center gap-3 md:max-w-[420px]", className)}>
-      <div aria-hidden="true" className="flex w-full flex-col items-center gap-3" style={{ opacity }}>
-        <p className="text-3xl font-semibold tracking-tight text-foreground tabular-nums md:text-4xl">
+      <div aria-hidden="true" className="flex w-full flex-col items-center gap-3 tabular-nums" style={{ opacity }}>
+        <p className="font-brand text-3xl font-semibold tracking-tight text-foreground md:text-4xl">
           {withPercent(en.login.full, fullShown)}
         </p>
         <div className="flex h-5 w-full overflow-hidden rounded-full bg-muted ring-1 ring-foreground/10">

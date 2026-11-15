@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils"
 export function Sidebar({ name }: { name: string }) {
   return (
     <aside className="sticky top-0 hidden h-svh w-60 shrink-0 flex-col overflow-x-hidden border-r bg-sidebar text-sidebar-foreground md:flex">
-      <div className="px-4 py-5">
+      <div className="font-brand px-4 py-5">
         <BrandLogo variant="onDark" className="w-full" priority />
       </div>
       <Separator className="bg-sidebar-border" />
