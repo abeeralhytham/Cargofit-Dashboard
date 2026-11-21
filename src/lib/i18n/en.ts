@@ -92,8 +92,11 @@ export const en = {
       searchPlaceholder: "Search name or phone",
       roleFilter: "Role",
       statusFilter: "Account status",
+      licenceFilter: "Licence",
       allRoles: "All roles",
       allStatuses: "All statuses",
+      allLicences: "All licences",
+      pendingLicence: "Pending licence",
       columns: {
         name: "Name",
         phone: "Phone",

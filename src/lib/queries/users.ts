@@ -6,7 +6,8 @@
  * ("active_shipment_count" and "set_account_status").
  * Paginate lists with .range() — 20 rows per page.
  *
- * The list selects id, full_name, phone, role, account_status, created_at.
+ * The list selects id, full_name, phone, role, account_status, created_at,
+ * license_number, and license_verified_at.
  * Detail reads also select the real profile license columns. There is no
  * separate license table and no license status enum.
  */
@@ -26,6 +27,7 @@ export type ProfileListFilters = {
   role?: UserRole
   accountStatus?: AccountStatus
   search?: string
+  pendingLicence?: boolean
   page: number
 }
 
@@ -36,6 +38,8 @@ export type ProfileListRow = {
   role: UserRole
   account_status: AccountStatus
   created_at: string
+  license_number: string | null
+  license_verified_at: string | null
 }
 
 export type ProfileListResult = {
@@ -47,8 +51,9 @@ export type ProfileListResult = {
 export const previewCurrentUserId = "preview-signed-in-admin"
 
 type PreviewProfile = ProfileListRow & { activeShipments: number }
+type PreviewSeed = Omit<PreviewProfile, "id" | "created_at" | "license_number" | "license_verified_at">
 
-const namedPreviewProfiles: Array<Omit<PreviewProfile, "id" | "created_at">> = [
+const namedPreviewProfiles: PreviewSeed[] = [
   {
     full_name: "Preview Admin — signed-in user",
     phone: "+966 50 000 0001",
@@ -94,7 +99,7 @@ const namedPreviewProfiles: Array<Omit<PreviewProfile, "id" | "created_at">> = [
 ]
 
 function buildPreviewProfiles(): PreviewProfile[] {
-  const extras: Array<Omit<PreviewProfile, "id" | "created_at">> = Array.from(
+  const extras: PreviewSeed[] = Array.from(
     { length: 19 },
     (_, index) => {
       const n = index + 1
@@ -115,6 +120,8 @@ function buildPreviewProfiles(): PreviewProfile[] {
     ...row,
     id: index === 0 ? previewCurrentUserId : `preview-user-${index + 1}`,
     created_at: new Date(Date.UTC(2026, 9, 28 - index, 6, 30, 0)).toISOString(),
+    license_number: null,
+    license_verified_at: null,
   }))
 }
 
@@ -129,15 +136,17 @@ export function parseProfileListFilters(input: {
   role?: string
   status?: string
   q?: string
+  licence?: string
   page?: string
 }): ProfileListFilters {
   const role = userRoles.find((value) => value === input.role)
   const accountStatus = accountStatuses.find((value) => value === input.status)
   const search = input.q?.trim() || undefined
+  const pendingLicence = input.licence === "pending" ? true : undefined
   const parsedPage = Number(input.page)
   const page = Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1
 
-  return { role, accountStatus, search, page }
+  return { role, accountStatus, search, pendingLicence, page }
 }
 
 function matchesSearch(row: ProfileListRow, search: string) {
@@ -167,6 +176,7 @@ export function listPreviewProfiles(filters: ProfileListFilters): ProfileListRes
     if (filters.role && row.role !== filters.role) return false
     if (filters.accountStatus && row.account_status !== filters.accountStatus) return false
     if (filters.search && !matchesSearch(row, filters.search)) return false
+    if (filters.pendingLicence && !isPendingLicence(row)) return false
     return true
   })
 
@@ -182,6 +192,8 @@ export function listPreviewProfiles(filters: ProfileListFilters): ProfileListRes
       role: row.role,
       account_status: row.account_status,
       created_at: row.created_at,
+      license_number: row.license_number,
+      license_verified_at: row.license_verified_at,
     })),
     count: filtered.length,
     activeShipments,
@@ -220,7 +232,13 @@ function toProfileRow(value: unknown): ProfileListRow {
     role: row.role,
     account_status: row.account_status,
     created_at: row.created_at,
+    license_number: typeof row.license_number === "string" && row.license_number.trim() ? row.license_number : null,
+    license_verified_at: typeof row.license_verified_at === "string" ? row.license_verified_at : null,
   }
+}
+
+export function isPendingLicence(row: ProfileListRow) {
+  return row.role === "carrier" && Boolean(row.license_number?.trim()) && row.license_verified_at == null
 }
 
 export async function listProfiles(filters: ProfileListFilters): Promise<ProfileListResult> {
@@ -230,10 +248,21 @@ export async function listProfiles(filters: ProfileListFilters): Promise<Profile
 
   let query = supabase
     .from("profiles")
-    .select("id, full_name, phone, role, account_status, created_at", { count: "exact" })
+    .select(
+      "id, full_name, phone, role, account_status, created_at, license_number, license_verified_at",
+      { count: "exact" },
+    )
 
   if (filters.role) query = query.eq("role", filters.role)
   if (filters.accountStatus) query = query.eq("account_status", filters.accountStatus)
+  if (filters.pendingLicence) {
+    query = query
+      .eq("role", "carrier")
+      .is("license_verified_at", null)
+      .not("license_number", "is", null)
+      .neq("license_number", "")
+      .filter("license_number", "match", "\\S")
+  }
 
   const term = filters.search ? ilikeTerm(filters.search) : null
   if (term) query = query.or(`full_name.ilike.${term},phone.ilike.${term}`)

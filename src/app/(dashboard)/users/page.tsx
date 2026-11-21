@@ -43,6 +43,7 @@ import { UserFilters } from "@/components/users/user-filters"
 import { EmptyState } from "@/components/shared/empty-state"
 import { PageHeader } from "@/components/shared/page-header"
 import { StatusBadge } from "@/components/shared/status-badge"
+import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button"
 import {
   Table,
@@ -56,6 +57,7 @@ import { formatDate } from "@/lib/format"
 import { en } from "@/lib/i18n/en"
 import { isPreviewAllowed } from "@/lib/preview"
 import {
+  isPendingLicence,
   listPreviewProfiles,
   listProfiles,
   parseProfileListFilters,
@@ -77,6 +79,7 @@ function usersHref(filters: ProfileListFilters, page: number) {
   const search = new URLSearchParams()
   if (filters.role) search.set("role", filters.role)
   if (filters.accountStatus) search.set("status", filters.accountStatus)
+  if (filters.pendingLicence) search.set("licence", "pending")
   if (filters.search) search.set("q", filters.search)
   if (page > 1) search.set("page", String(page))
   const qs = search.toString()
@@ -89,6 +92,7 @@ export default async function UsersPage({
   searchParams: Promise<{
     role?: string | string[]
     status?: string | string[]
+    licence?: string | string[]
     q?: string | string[]
     page?: string | string[]
   }>
@@ -97,6 +101,7 @@ export default async function UsersPage({
   const filters = parseProfileListFilters({
     role: first(params.role),
     status: first(params.status),
+    licence: first(params.licence),
     q: first(params.q),
     page: first(params.page),
   })
@@ -157,12 +162,17 @@ export default async function UsersPage({
                 return (
                   <TableRow key={row.id}>
                     <TableCell className={cellClass}>
-                      <Link
-                        href={`/users/${row.id}`}
-                        className="font-medium text-foreground underline-offset-4 hover:underline"
-                      >
-                        {row.full_name || empty}
-                      </Link>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Link
+                          href={`/users/${row.id}`}
+                          className="font-medium text-foreground underline-offset-4 hover:underline"
+                        >
+                          {row.full_name || empty}
+                        </Link>
+                        {isPendingLicence(row) ? (
+                          <Badge variant="outline">{copy.pendingLicence}</Badge>
+                        ) : null}
+                      </div>
                     </TableCell>
                     <TableCell className={cn(cellClass, "text-muted-foreground")}>
                       {row.phone || empty}
