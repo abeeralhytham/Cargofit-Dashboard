@@ -3,9 +3,11 @@ import { connection } from "next/server"
 import type { ReactNode } from "react"
 
 import { AccountStatusDialog } from "@/components/users/account-status-dialog"
+import { LicenseVerification } from "@/components/users/license-verification"
 import { EmptyState } from "@/components/shared/empty-state"
 import { PageHeader } from "@/components/shared/page-header"
 import { StatusBadge } from "@/components/shared/status-badge"
+import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button"
 import {
   Table,
@@ -161,7 +163,7 @@ export default async function UserDetailsPage({
               <TripsTable rows={trips.rows} />
             </RecordSection>
           ) : null}
-          {tab === "license" ? <LicenseCard profile={profile} /> : null}
+          {tab === "license" ? <LicenseCard profile={profile} preview={preview} /> : null}
         </>
       ) : null}
     </div>
@@ -228,16 +230,40 @@ function ProfileHeader({
   )
 }
 
-function LicenseCard({ profile }: { profile: ProfileDetail }) {
+function LicenseCard({ profile, preview }: { profile: ProfileDetail; preview: boolean }) {
   const copy = en.pages.userDetails
+  const licenseNumber = profile.license_number?.trim() ?? ""
+  const verified = Boolean(profile.license_verified_at)
+
   return (
     <section className="rounded-xl bg-card px-4 py-3 shadow-sm ring-1 ring-[#102D35]/10 sm:px-5">
       <h2 className="text-sm font-medium text-[#102D35]">{copy.tabs.license}</h2>
-      <dl className="mt-3 grid gap-3 sm:grid-cols-3">
-        <LightFact label={copy.licenseNumber} value={profile.license_number || empty} />
-        <LightFact label={copy.verifiedAt} value={formatDate(profile.license_verified_at)} />
-        <LightFact label={copy.verifiedBy} value={profile.license_verified_by_name || empty} />
-      </dl>
+      {licenseNumber ? (
+        <>
+          {verified ? (
+            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
+              <Badge className="bg-[#D8FA57] text-[#102D35]">{copy.verified}</Badge>
+              <p className="text-sm text-[#102D35]">
+                <span className="text-muted-foreground">{copy.verifiedAt}</span> {formatDate(profile.license_verified_at)}
+              </p>
+              <p className="text-sm text-[#102D35]">
+                <span className="text-muted-foreground">{copy.verifiedBy}</span> {profile.license_verified_by_name || empty}
+              </p>
+            </div>
+          ) : null}
+          <dl className="mt-3 grid gap-3 sm:grid-cols-3">
+            <LightFact label={copy.licenseNumber} value={licenseNumber} />
+          </dl>
+          <LicenseVerification
+            userId={profile.id}
+            licenseNumber={licenseNumber}
+            verified={verified}
+            preview={preview}
+          />
+        </>
+      ) : (
+        <p className="mt-3 text-sm text-muted-foreground">{copy.noLicenseNumber}</p>
+      )}
     </section>
   )
 }

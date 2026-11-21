@@ -68,8 +68,10 @@ export function UserFilters() {
 
   const roleParam = searchParams.get("role")
   const statusParam = searchParams.get("status")
+  const licenceParam = searchParams.get("licence")
   const roleValue = isUserRole(roleParam) ? roleParam : all
   const statusValue = isAccountStatus(statusParam) ? statusParam : all
+  const licenceValue = licenceParam === "pending" ? "pending" : all
 
   function roleLabel(value: string | null) {
     if (!isUserRole(value)) return en.pages.users.allRoles
@@ -79,6 +81,11 @@ export function UserFilters() {
   function statusLabel(value: string | null) {
     if (!isAccountStatus(value)) return en.pages.users.allStatuses
     return accountStatus[value].label
+  }
+
+  function licenceLabel(value: string | null) {
+    if (value === "pending") return en.pages.users.pendingLicence
+    return en.pages.users.allLicences
   }
 
   return (
@@ -122,6 +129,18 @@ export function UserFilters() {
                   {accountStatus[status].label}
                 </SelectItem>
               ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <Label>{en.pages.users.licenceFilter}</Label>
+          <Select value={licenceValue} onValueChange={(value) => setParam("licence", value)}>
+            <SelectTrigger className="w-full sm:w-48">
+              <SelectValue>{licenceLabel}</SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={all}>{en.pages.users.allLicences}</SelectItem>
+              <SelectItem value="pending">{en.pages.users.pendingLicence}</SelectItem>
             </SelectContent>
           </Select>
         </div>
