@@ -248,12 +248,12 @@ function riyadhTodayKey() {
   }).format(new Date())
 }
 
-function addDays(key: string, days: number) {
+export function addDays(key: string, days: number) {
   const [year, month, day] = key.split("-").map(Number)
   return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10)
 }
 
-function riyadhDayBounds(key: string) {
+export function riyadhDayBounds(key: string) {
   const [year, month, day] = key.split("-").map(Number)
   const start = new Date(Date.UTC(year, month - 1, day, -3, 0, 0, 0))
   const end = new Date(Date.UTC(year, month - 1, day + 1, -3, 0, 0, 0))

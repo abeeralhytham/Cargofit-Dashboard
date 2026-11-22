@@ -97,18 +97,18 @@ export function shipmentsHref(filters: ShipmentListFilters, page: number) {
   return qs ? `/shipments?${qs}` : "/shipments"
 }
 
-function ilikeTerm(city: string) {
+export function ilikeTerm(city: string) {
   const cleaned = city.replace(/[%_,().*\\"]/g, "").trim()
   if (!cleaned) return null
   return `"%${cleaned}%"`
 }
 
 /** Start of a YYYY-MM-DD calendar day in Asia/Riyadh (UTC+3). */
-function riyadhDayStart(date: string) {
+export function riyadhDayStart(date: string) {
   return new Date(`${date}T00:00:00+03:00`).toISOString()
 }
 
-function riyadhNextDayStart(date: string) {
+export function riyadhNextDayStart(date: string) {
   const [year, month, day] = date.split("-").map(Number)
   const next = new Date(Date.UTC(year, month - 1, day + 1)).toISOString().slice(0, 10)
   return riyadhDayStart(next)

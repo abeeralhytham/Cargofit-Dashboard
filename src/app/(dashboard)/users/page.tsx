@@ -63,27 +63,17 @@ import {
   parseProfileListFilters,
   previewCurrentUserId,
   usersPageSize,
-  type ProfileListFilters,
   type ProfileListResult,
 } from "@/lib/queries/users"
 import { getAdminUser } from "@/lib/supabase/auth"
 import { cn } from "@/lib/utils"
 
+import { usersHref } from "./page-helpers"
+
 const empty = "—"
 
 function first(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value
-}
-
-function usersHref(filters: ProfileListFilters, page: number) {
-  const search = new URLSearchParams()
-  if (filters.role) search.set("role", filters.role)
-  if (filters.accountStatus) search.set("status", filters.accountStatus)
-  if (filters.pendingLicence) search.set("licence", "pending")
-  if (filters.search) search.set("q", filters.search)
-  if (page > 1) search.set("page", String(page))
-  const qs = search.toString()
-  return qs ? `/users?${qs}` : "/users"
 }
 
 export default async function UsersPage({

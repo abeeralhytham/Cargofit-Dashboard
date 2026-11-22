@@ -149,7 +149,7 @@ export function parseProfileListFilters(input: {
   return { role, accountStatus, search, pendingLicence, page }
 }
 
-function matchesSearch(row: ProfileListRow, search: string) {
+export function matchesSearch(row: ProfileListRow, search: string) {
   const needle = search.toLowerCase()
   return (
     (row.full_name ?? "").toLowerCase().includes(needle) ||
@@ -157,7 +157,7 @@ function matchesSearch(row: ProfileListRow, search: string) {
   )
 }
 
-function pageSlice<T>(rows: T[], page: number) {
+export function pageSlice<T>(rows: T[], page: number) {
   const from = (page - 1) * usersPageSize
   return rows.slice(from, from + usersPageSize)
 }
@@ -200,7 +200,7 @@ export function listPreviewProfiles(filters: ProfileListFilters): ProfileListRes
   }
 }
 
-function ilikeTerm(search: string) {
+export function ilikeTerm(search: string) {
   const cleaned = search.replace(/[%_,().*\\"]/g, "").trim()
   if (!cleaned) return null
   return `"%${cleaned}%"`
@@ -214,7 +214,7 @@ function isAccountStatus(value: unknown): value is AccountStatus {
   return accountStatuses.some((status) => status === value)
 }
 
-function toProfileRow(value: unknown): ProfileListRow {
+export function toProfileRow(value: unknown): ProfileListRow {
   if (!value || typeof value !== "object") throw new Error("Unexpected profile row.")
 
   const row = value as Record<string, unknown>
@@ -571,7 +571,7 @@ function textOrNull(value: unknown) {
   return typeof value === "string" && value.trim() ? value : null
 }
 
-function numberValue(value: unknown) {
+export function numberValue(value: unknown) {
   if (typeof value === "number" && Number.isFinite(value)) return value
   if (typeof value === "string" && value.trim() && Number.isFinite(Number(value))) return Number(value)
   return null

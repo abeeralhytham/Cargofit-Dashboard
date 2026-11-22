@@ -4,6 +4,8 @@ import { isPreviewAllowed } from "@/lib/preview"
 import { getAdminUser } from "@/lib/supabase/auth"
 import { createClient } from "@/lib/supabase/server"
 
+import { isWeakPassword } from "./password-helpers"
+
 /** GoTrue's default minimum. A stricter project setting is still rejected by Supabase. */
 const MIN_PASSWORD_LENGTH = 6
 
@@ -41,10 +43,4 @@ export async function changePassword(input: {
   } catch {
     return { ok: false, error: "failed" }
   }
-}
-
-function isWeakPassword(error: unknown) {
-  if (!error || typeof error !== "object") return false
-  const value = error as { code?: unknown; name?: unknown }
-  return value.code === "weak_password" || value.name === "AuthWeakPasswordError"
 }

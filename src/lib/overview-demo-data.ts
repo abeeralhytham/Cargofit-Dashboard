@@ -40,7 +40,7 @@ const latestPlans: Array<{
   { status: "delivered", pickupCity: "Khobar", destinationCity: "Jeddah", customerName: "Maha Alshehri" },
 ]
 
-function addDays(key: string, days: number) {
+export function addDays(key: string, days: number) {
   const [year, month, day] = key.split("-").map(Number)
   return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10)
 }
@@ -50,7 +50,7 @@ function weekday(key: string) {
   return new Date(Date.UTC(year, month - 1, day)).getUTCDay()
 }
 
-function atRiyadhHour(key: string, hour: number) {
+export function atRiyadhHour(key: string, hour: number) {
   const [year, month, day] = key.split("-").map(Number)
   return new Date(Date.UTC(year, month - 1, day, hour - 3, 0, 0)).toISOString()
 }
@@ -59,14 +59,14 @@ function atRiyadhHour(key: string, hour: number) {
  * Weekday volume follows a Saudi business week: quieter on Friday and Saturday.
  * The index offset keeps consecutive weeks from repeating the same counts.
  */
-function dailyVolume(date: string, index: number) {
+export function dailyVolume(date: string, index: number) {
   const day = weekday(date)
   const base = [3, 4, 5, 4, 5, 2, 1][day] ?? 2
   const wave = [0, 1, 2, 1, 0, 2, 1, 0][index % 8] ?? 0
   return base + (day === 5 || day === 6 ? wave % 2 : wave % 3)
 }
 
-function allocateStatuses(total: number): OverviewStatusCount[] {
+export function allocateStatuses(total: number): OverviewStatusCount[] {
   const weightSum = statuses.reduce((sum, status) => sum + statusWeights[status], 0)
   const rows = statuses.map((status) => {
     const exact = (total * statusWeights[status]) / weightSum

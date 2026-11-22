@@ -133,7 +133,7 @@ function text(value: string | null | undefined) {
   return value ?? ""
 }
 
-function acceptedShipments(
+export function acceptedShipments(
   offers: {
     id: string
     request:

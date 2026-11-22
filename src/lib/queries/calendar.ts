@@ -29,7 +29,7 @@ function pad(value: number) {
   return String(value).padStart(2, "0")
 }
 
-function shiftDate(isoDate: string, days: number) {
+export function shiftDate(isoDate: string, days: number) {
   const [year, month, day] = isoDate.split("-").map(Number)
   const date = new Date(Date.UTC(year, month - 1, day + days))
   return date.toISOString().slice(0, 10)
@@ -59,7 +59,7 @@ function text(value: unknown) {
   return typeof value === "string" && value.trim() ? value : "—"
 }
 
-function inMonth(date: string, start: string, end: string) {
+export function inMonth(date: string, start: string, end: string) {
   return date >= start && date < end
 }
 
@@ -150,7 +150,7 @@ type TripRow = {
   event: Omit<CalendarEvent, "kind" | "date">
 }
 
-function parseTrip(value: unknown): TripRow | null {
+export function parseTrip(value: unknown): TripRow | null {
   if (!value || typeof value !== "object") return null
   const row = value as Record<string, unknown>
   if (typeof row.id !== "string" || typeof row.departure_date !== "string") return null
