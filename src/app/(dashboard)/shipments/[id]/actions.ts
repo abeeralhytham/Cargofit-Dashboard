@@ -6,6 +6,8 @@ import { en } from "@/lib/i18n/en"
 import { isPreviewAllowed } from "@/lib/preview"
 import { createClient } from "@/lib/supabase/server"
 
+import { friendlyError, isUuid } from "./action-helpers"
+
 const copy = en.pages.shipmentDetails
 
 const cancelKnownErrors: Record<string, string> = {
@@ -38,17 +40,6 @@ export type AdvanceStatusResult =
   | { ok: false; message: string; stale?: boolean }
 
 type AdvanceableStatus = "confirmed" | "picked_up" | "in_transit"
-
-function friendlyError(message: string, known: Record<string, string>) {
-  for (const [raw, text] of Object.entries(known)) {
-    if (message.includes(raw)) return text
-  }
-  return message
-}
-
-function isUuid(value: string) {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)
-}
 
 export async function cancelShipment(requestId: string, reason: string): Promise<CancelShipmentResult> {
   const trimmed = reason.trim()

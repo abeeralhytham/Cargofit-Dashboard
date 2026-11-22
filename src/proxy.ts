@@ -65,7 +65,7 @@ function previewGate(request: NextRequest) {
   return NextResponse.next()
 }
 
-function isPublicPath(pathname: string) {
+export function isPublicPath(pathname: string) {
   return pathname === "/login" || pathname.startsWith("/auth/sign-out")
 }
 
