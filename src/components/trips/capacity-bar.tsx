@@ -12,7 +12,7 @@ export function formatCapacityShare(rate: number) {
   return percent.format(rate)
 }
 
-function widths(axis: CapacityAxis) {
+export function widths(axis: CapacityAxis) {
   if (axis.capacity <= 0) return { own: 0, booked: 0, empty: 0 }
   const own = (axis.own / axis.capacity) * 100
   const booked = (axis.booked / axis.capacity) * 100

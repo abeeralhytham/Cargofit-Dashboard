@@ -21,7 +21,7 @@ import { Label } from "@/components/ui/label"
 import { requestStatus } from "@/lib/constants"
 import { en } from "@/lib/i18n/en"
 
-const nextStatus = {
+export const nextStatus = {
   confirmed: "picked_up",
   picked_up: "in_transit",
   in_transit: "delivered",
