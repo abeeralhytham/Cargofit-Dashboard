@@ -4,6 +4,7 @@ import { MenuIcon } from "lucide-react"
 import { useState } from "react"
 
 import { AdminProfile } from "@/components/layout/admin-profile"
+import { BrandLogo } from "@/components/layout/brand-logo"
 import { DashboardNav } from "@/components/layout/sidebar"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
@@ -28,8 +29,10 @@ export function MobileNav({ name }: { name: string }) {
         <span className="sr-only">{en.shell.openMenu}</span>
       </SheetTrigger>
       <SheetContent side="left" className="w-72 max-w-[calc(100vw-1.5rem)] overflow-hidden">
-        <SheetHeader>
-          <SheetTitle>{en.brand}</SheetTitle>
+        <SheetHeader className="pr-10">
+          <SheetTitle>
+            <BrandLogo variant="onLight" className="w-full" />
+          </SheetTitle>
         </SheetHeader>
         <Separator />
         <div className="min-h-0 flex-1 overflow-y-auto p-2">

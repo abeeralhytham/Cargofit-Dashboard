@@ -4,6 +4,7 @@ import { connection } from "next/server"
 
 import { isSupabaseConfigured } from "@/lib/supabase/config"
 import { getSupabaseEnv } from "@/lib/supabase/env"
+import type { Database } from "@/types/database.types"
 
 export async function createClient() {
   await connection()
@@ -16,7 +17,7 @@ export async function createClient() {
 
   const { url, key } = getSupabaseEnv()
 
-  return createServerClient(url, key, {
+  return createServerClient<Database>(url, key, {
     cookies: {
       getAll() {
         return cookieStore.getAll()

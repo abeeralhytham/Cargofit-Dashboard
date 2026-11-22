@@ -4,15 +4,17 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 
 import { AdminProfile } from "@/components/layout/admin-profile"
+import { BrandLogo } from "@/components/layout/brand-logo"
 import { isActivePath, navItems } from "@/components/layout/nav-items"
 import { Separator } from "@/components/ui/separator"
-import { en } from "@/lib/i18n/en"
 import { cn } from "@/lib/utils"
 
 export function Sidebar({ name }: { name: string }) {
   return (
     <aside className="sticky top-0 hidden h-svh w-60 shrink-0 flex-col overflow-x-hidden border-r bg-sidebar text-sidebar-foreground md:flex">
-      <div className="px-4 py-5 text-lg font-semibold tracking-wide">{en.brand}</div>
+      <div className="font-brand px-4 py-5">
+        <BrandLogo variant="onDark" className="w-full" priority />
+      </div>
       <Separator className="bg-sidebar-border" />
       <div className="min-h-0 flex-1 overflow-y-auto p-2">
         <DashboardNav tone="inverse" />
