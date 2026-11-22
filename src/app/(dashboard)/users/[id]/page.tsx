@@ -36,11 +36,9 @@ import {
 import { getAdminUser } from "@/lib/supabase/auth"
 import { cn } from "@/lib/utils"
 
+import { carrierTabs, detailsHref, parseTab, tabHref, type Pages } from "./page-helpers"
+
 const empty = "—"
-const carrierTabs = ["overview", "vehicles", "trips", "license"] as const
-type CarrierTab = (typeof carrierTabs)[number]
-type PageKey = "requests" | "vehicles" | "trips" | "offers"
-type Pages = Record<PageKey, number>
 
 export default async function UserDetailsPage({
   params,
@@ -521,31 +519,6 @@ function OffersTable({
 
 function route(origin: string | null, destination: string | null) {
   return `${origin || empty} → ${destination || empty}`
-}
-
-function parseTab(value: string | undefined): CarrierTab {
-  return carrierTabs.find((tab) => tab === value) ?? "overview"
-}
-
-function detailsHref(id: string, key: PageKey, page: number, current: Pages, tab?: CarrierTab) {
-  const next = { ...current, [key]: page }
-  const search = new URLSearchParams()
-  if (tab && tab !== "overview") search.set("tab", tab)
-  for (const [name, value] of Object.entries(next)) {
-    if (value > 1) search.set(name, String(value))
-  }
-  const qs = search.toString()
-  return qs ? `/users/${id}?${qs}` : `/users/${id}`
-}
-
-function tabHref(id: string, tab: CarrierTab, pages: Pages) {
-  const search = new URLSearchParams()
-  if (tab !== "overview") search.set("tab", tab)
-  for (const [name, value] of Object.entries(pages)) {
-    if (value > 1) search.set(name, String(value))
-  }
-  const qs = search.toString()
-  return qs ? `/users/${id}?${qs}` : `/users/${id}`
 }
 
 async function loadRequests(preview: boolean, id: string, page: number) {
