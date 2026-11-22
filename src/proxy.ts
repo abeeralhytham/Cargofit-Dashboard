@@ -49,7 +49,7 @@ export async function proxy(request: NextRequest) {
 }
 
 // PREVIEW: /login and /auth/* stay open; every other route needs the preview cookie
-function previewGate(request: NextRequest) {
+export function previewGate(request: NextRequest) {
   const { pathname } = request.nextUrl
   if (pathname === "/login" || pathname.startsWith("/auth/")) {
     return NextResponse.next()
