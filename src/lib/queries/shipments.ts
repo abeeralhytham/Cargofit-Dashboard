@@ -97,7 +97,7 @@ export function shipmentsHref(filters: ShipmentListFilters, page: number) {
   return qs ? `/shipments?${qs}` : "/shipments"
 }
 
-function ilikeTerm(city: string) {
+export function ilikeTerm(city: string) {
   const cleaned = city.replace(/[%_,().*\\"]/g, "").trim()
   if (!cleaned) return null
   return `"%${cleaned}%"`

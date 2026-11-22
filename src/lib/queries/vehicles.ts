@@ -62,7 +62,7 @@ export function vehiclesHref(filters: VehicleListFilters, page: number) {
   return qs ? `/vehicles?${qs}` : "/vehicles"
 }
 
-function plateTerm(plate: string) {
+export function plateTerm(plate: string) {
   const cleaned = plate.replace(/[%_\\]/g, "").trim()
   if (!cleaned) return null
   return `%${cleaned}%`
