@@ -1,71 +1,49 @@
 # Contributing
 
-This is the shared skeleton. Build your page inside it. The database schema lives in the cargofit-database repository (supabase/migrations/). Do not edit it from this repository. If a column or function you need is missing, ask before inventing one.
+The database schema lives in the separate `cargofit_database` repository. Do not change it from this repository.
 
-## Where code goes
+## Folder map
 
-```text
-src/app/login/                         Sign-in page
-src/app/auth/sign-out/route.ts         Clears the session (already done)
-src/app/(dashboard)/                   Admin pages. The layout checks is_admin()
-src/components/ui/                     shadcn components. Add more with the shadcn CLI
-src/components/layout/                 Sidebar, top bar, mobile nav. Navigation lives in nav-items.ts
-src/components/shared/                 PageHeader, EmptyState, StatusBadge
-src/components/<feature>/              Client Components for that feature
-src/lib/supabase/                      Browser client, server client, admin check
-src/lib/queries/                       Read-only Supabase queries, one file per feature
-src/lib/i18n/en.ts                     UI strings
-src/lib/format.ts                      Dates (Asia/Riyadh), SAR, and dimensions (cm)
-src/lib/constants.ts                   Labels and badge colors for the schema enums
-src/types/database.types.ts            Replace with generated Supabase types
-```
-
-A route group named `(dashboard)` does not appear in the URL. `src/app/(dashboard)/users/page.tsx` is `/users`.
+| Path | Contents |
+| --- | --- |
+| `src/app` | App Router entry, root layout, and global styles |
+| `src/app/(dashboard)` | Admin pages: overview, users, shipments, trips, vehicles, offers, calendar, and settings. The route group is omitted from the URL. |
+| `src/app/login` | Sign-in page |
+| `src/app/auth` | Preview entry and sign-out |
+| `src/app/fonts` | Brand font files |
+| `src/components/ui` | shadcn/ui components |
+| `src/components/layout` | Sidebar, top bar, and navigation |
+| `src/components/shared` | Page header, empty state, status badge, volume text, and preview banner |
+| `src/components/calendar` | Calendar UI |
+| `src/components/offers` | Offer filters |
+| `src/components/overview` | Overview charts and stat cards |
+| `src/components/settings` | Account settings |
+| `src/components/shipments` | Shipment filters and actions |
+| `src/components/trips` | Trip filters and the capacity bar |
+| `src/components/users` | User filters, account status, and licence verification |
+| `src/components/vehicles` | Vehicle filters |
+| `src/lib` | Formatting, capacity, constants, and preview helpers |
+| `src/lib/i18n` | English UI strings |
+| `src/lib/queries` | Server-side reads |
+| `src/lib/supabase` | Browser client, server client, and admin check |
+| `src/lib/__tests__` | Unit tests for `src/lib` |
+| `src/types` | Generated database types (`database.types.ts`) |
+| `src/__tests__` | Unit tests for pages, navigation, and actions |
 
 ## Naming
 
-- Files are kebab-case: `status-badge.tsx`, `login-form.tsx`.
-- Components are PascalCase: `StatusBadge`, `LoginForm`.
-- One main component per file, with the same name as the file.
+- File names are kebab-case: `status-badge.tsx`, `login-form.tsx`.
+- Component names are PascalCase: `StatusBadge`, `LoginForm`.
+- Keep one main component in a component file.
 
 ## Data and security
 
-- Put reads in `src/lib/queries/<feature>.ts`. Call those functions from a Server Component.
-- Change data only with `supabase.rpc(...)`. Do not update status or account columns yourself. The functions are `set_account_status`, `active_shipment_count`, and `cancel_request` for the admin pages. `is_admin` is already used by the layout.
-- Use a Client Component only for interaction: filters, search, dialogs, and buttons.
-- Paginate tables at 20 rows with `.range()`.
-- Add `loading.tsx` and `error.tsx` beside each page you finish.
-- Use `NEXT_PUBLIC_SUPABASE_ANON_KEY` only. Access is enforced by Row Level Security and the `SECURITY DEFINER` functions in the database schema. The database schema lives in the cargofit-database repository (supabase/migrations/).
-- Show enum values with `StatusBadge` and the maps in `src/lib/constants.ts`.
+Use the anon key only (`NEXT_PUBLIC_SUPABASE_ANON_KEY`). Reads belong in `src/lib/queries`. Writes go through database RPC functions: `cancel_request`, `admin_remove_carrier`, `admin_advance_status`, `set_license_verification`, and `set_account_status`. The dashboard also calls `is_admin` and `active_shipment_count`. Admin actions check the admin role before writing. Show shipment numbers with `formatShipmentRef` and volumes with `VolumeText`.
 
-Generate database types when you have a project id, and replace `src/types/database.types.ts`:
+## Branches, commits, and pull requests
 
-```bash
-npx supabase gen types typescript --project-id <id> > src/types/database.types.ts
-```
+Create a branch from `main`. Use [Conventional Commits](https://www.conventionalcommits.org/), for example `feat(shipments): add city filter` or `fix(trips): correct the fill rate`. Open a pull request back to `main`.
 
-## Add a page to the sidebar
+## Before opening a pull request
 
-1. Add `src/app/(dashboard)/<name>/page.tsx`.
-2. Add a title in `src/lib/i18n/en.ts`.
-3. Add one object to `navItems` in `src/components/layout/nav-items.ts` (title, href, lucide icon).
-4. Add `src/lib/queries/<name>.ts` and `src/components/<name>/` if the page loads data.
-
-The sidebar, the mobile menu, and the top-bar title all read `navItems`. A detail route such as `/users/[id]` should not get its own item. `titleForPath` in the same file sets the top-bar title for those routes.
-
-## Page ownership
-
-Leave Owner blank until the team assigns the page.
-
-| Page | Owner | Status |
-| --- | --- | --- |
-| Overview (`/`) |  | Placeholder |
-| Users (`/users`) |  | Placeholder |
-| User details (`/users/[id]`) |  | Placeholder |
-| Shipments (`/shipments`) |  | Placeholder |
-| Shipment details (`/shipments/[id]`) |  | Placeholder |
-| Trips (`/trips`) |  | Placeholder |
-| Trip details (`/trips/[id]`) |  | Placeholder |
-| Vehicles (`/vehicles`) |  | Placeholder |
-| Offers (`/offers`) |  | Placeholder |
-| Login (`/login`) |  | Ready |
+`npm test`, `npm run lint`, and `npm run build` must pass.
