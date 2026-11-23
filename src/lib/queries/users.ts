@@ -288,6 +288,7 @@ export type PagedRows<T> = { rows: T[]; count: number }
 
 export type CustomerRequestRow = {
   id: string
+  ref_no: number | null
   pickup_city: string | null
   destination_city: string | null
   status: string
@@ -318,6 +319,7 @@ export type CarrierTripRow = {
 
 export type CarrierOfferRow = {
   id: string
+  ref_no: number | null
   status: string
   price_sar: number
   proposed_pickup_at: string
@@ -396,7 +398,7 @@ export async function listCustomerRequests(customerId: string, page: number): Pr
   const supabase = await createClient()
   const { data, error, count } = await supabase
     .from("shipment_requests")
-    .select("id, pickup_city, destination_city, status, preferred_pickup_date, created_at", { count: "exact" })
+    .select("id, ref_no, pickup_city, destination_city, status, preferred_pickup_date, created_at", { count: "exact" })
     .eq("customer_id", customerId)
     .order("created_at", { ascending: false })
     .range((page - 1) * usersPageSize, page * usersPageSize - 1)
@@ -410,6 +412,7 @@ export async function listCustomerRequests(customerId: string, page: number): Pr
     if (typeof row.preferred_pickup_date !== "string") throw new Error("Unexpected shipment request.")
     return {
       id: row.id,
+      ref_no: numberValue(row.ref_no),
       pickup_city: textOrNull(row.pickup_city),
       destination_city: textOrNull(row.destination_city),
       status: row.status,
@@ -518,7 +521,9 @@ export async function listCarrierOffers(carrierId: string, page: number): Promis
   const supabase = await createClient()
   const { data, error, count } = await supabase
     .from("offers")
-    .select("id, status, price_sar, proposed_pickup_at, trip_id", { count: "exact" })
+    .select("id, status, price_sar, proposed_pickup_at, trip_id, request:shipment_requests!offers_request_id_fkey(ref_no)", {
+      count: "exact",
+    })
     .eq("carrier_id", carrierId)
     .order("created_at", { ascending: false })
     .range((page - 1) * usersPageSize, page * usersPageSize - 1)
@@ -542,6 +547,7 @@ export async function listCarrierOffers(carrierId: string, page: number): Promis
       price_sar: price,
       proposed_pickup_at: row.proposed_pickup_at,
       trip_id: row.trip_id,
+      ref_no: embeddedRef(row.request),
     }
   })
 
@@ -551,6 +557,7 @@ export async function listCarrierOffers(carrierId: string, page: number): Promis
       const route = routes.get(row.trip_id)
       return {
         id: row.id,
+        ref_no: row.ref_no,
         status: row.status,
         price_sar: row.price_sar,
         proposed_pickup_at: row.proposed_pickup_at,
@@ -575,6 +582,12 @@ export function numberValue(value: unknown) {
   if (typeof value === "number" && Number.isFinite(value)) return value
   if (typeof value === "string" && value.trim() && Number.isFinite(Number(value))) return Number(value)
   return null
+}
+
+function embeddedRef(value: unknown) {
+  const row = Array.isArray(value) ? value[0] : value
+  if (!row || typeof row !== "object") return null
+  return numberValue((row as { ref_no?: unknown }).ref_no)
 }
 
 async function platesByVehicle(supabase: Awaited<ReturnType<typeof createClient>>, ids: string[]) {

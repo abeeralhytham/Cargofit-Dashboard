@@ -45,7 +45,7 @@ import { EmptyState } from "@/components/shared/empty-state"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { setOverviewDemo } from "@/app/(dashboard)/overview-demo-action"
-import { formatDate } from "@/lib/format"
+import { formatDate, formatShipmentRef } from "@/lib/format"
 import { en } from "@/lib/i18n/en"
 import { isOverviewDemoActive, isOverviewDemoAvailable } from "@/lib/overview-demo"
 import { isPreviewAllowed } from "@/lib/preview"
@@ -166,13 +166,17 @@ export default async function OverviewPage() {
                 <TableRow key={row.id}>
                   <TableCell className={cn(cellClass, "truncate")}>
                     {demo ? (
-                      <span className="font-medium text-foreground">{routeLabel(row)}</span>
+                      <span className="font-medium text-foreground">
+                        <span className="tabular-nums">{formatShipmentRef(row.refNo)}</span>
+                        <span className="mt-0.5 block font-normal text-muted-foreground">{routeLabel(row)}</span>
+                      </span>
                     ) : (
                       <Link
                         href={`/shipments/${row.id}`}
                         className="font-medium text-foreground underline-offset-4 hover:underline"
                       >
-                        {routeLabel(row)}
+                        <span className="tabular-nums">{formatShipmentRef(row.refNo)}</span>
+                        <span className="mt-0.5 block font-normal text-muted-foreground">{routeLabel(row)}</span>
                       </Link>
                     )}
                   </TableCell>

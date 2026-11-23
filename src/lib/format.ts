@@ -77,3 +77,11 @@ export function formatDimensions(
 ) {
   return `${lengthCm} × ${widthCm} × ${heightCm} cm`
 }
+
+/** Formats shipment_requests.ref_no as CF- plus the number padded to 6 digits. */
+export function formatShipmentRef(refNo: number | string | null | undefined) {
+  if (refNo == null || (typeof refNo === "string" && refNo.trim() === "")) return empty
+  const value = typeof refNo === "number" ? refNo : Number(refNo)
+  if (!Number.isFinite(value) || value < 0) return empty
+  return `CF-${String(Math.trunc(value)).padStart(6, "0")}`
+}

@@ -34,6 +34,7 @@ export type RequestStatus = (typeof requestStatuses)[number]
 
 export type OverviewRequest = {
   id: string
+  refNo: number | null
   pickupCity: string | null
   destinationCity: string | null
   customerName: string | null
@@ -120,7 +121,7 @@ function request(
   status: RequestStatus,
   createdAt: string,
 ): OverviewRequest {
-  return { id, pickupCity, destinationCity, customerName, status, createdAt }
+  return { id, refNo: null, pickupCity, destinationCity, customerName, status, createdAt }
 }
 
 function isRequestStatus(value: unknown): value is RequestStatus {
@@ -129,6 +130,12 @@ function isRequestStatus(value: unknown): value is RequestStatus {
 
 function textOrNull(value: unknown) {
   return typeof value === "string" ? value : null
+}
+
+function refNumber(value: unknown) {
+  if (typeof value === "number" && Number.isFinite(value)) return Math.trunc(value)
+  if (typeof value === "string" && value.trim() !== "" && Number.isFinite(Number(value))) return Math.trunc(Number(value))
+  return null
 }
 
 type OverviewClient = Awaited<ReturnType<typeof createClient>>
@@ -185,7 +192,7 @@ async function latestRequests(
 ): Promise<OverviewRequest[]> {
   const { data, error } = await supabase
     .from("shipment_requests")
-    .select("id, customer_id, pickup_city, destination_city, status, created_at")
+    .select("id, ref_no, customer_id, pickup_city, destination_city, status, created_at")
     .order("created_at", { ascending: false })
     .limit(5)
 
@@ -201,6 +208,7 @@ async function latestRequests(
 
     return {
       id: row.id,
+      refNo: refNumber(row.ref_no),
       customerId: row.customer_id,
       pickupCity: textOrNull(row.pickup_city),
       destinationCity: textOrNull(row.destination_city),
@@ -230,6 +238,7 @@ async function latestRequests(
 
   return parsed.map((row) => ({
     id: row.id,
+    refNo: row.refNo,
     pickupCity: row.pickupCity,
     destinationCity: row.destinationCity,
     customerName: names.get(row.customerId) ?? null,

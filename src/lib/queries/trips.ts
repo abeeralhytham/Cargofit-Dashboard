@@ -52,6 +52,7 @@ export type TripListResult = {
 export type TripShipment = {
   offer_id: OfferRow["id"]
   request_id: RequestRow["id"]
+  ref_no: RequestRow["ref_no"]
   pickup_city: RequestRow["pickup_city"]
   destination_city: RequestRow["destination_city"]
   customer_name: ProfileRow["full_name"]
@@ -63,6 +64,7 @@ export type TripShipment = {
 export type TripOtherOffer = {
   id: OfferRow["id"]
   request_id: RequestRow["id"]
+  ref_no: RequestRow["ref_no"] | null
   pickup_city: RequestRow["pickup_city"]
   destination_city: RequestRow["destination_city"]
   price_sar: OfferRow["price_sar"]
@@ -97,7 +99,7 @@ const tripListSelect =
   "id, origin_city, destination_city, departure_date, arrival_date, available_weight_kg, available_volume_m3, origin_radius_km, destination_radius_km, status, carrier:profiles!trips_carrier_id_fkey(full_name), vehicle:vehicles!trips_vehicle_id_fkey(plate_number, cargo_length_cm, cargo_width_cm, cargo_height_cm, max_payload_kg), offers!offers_trip_id_fkey(id, request:shipment_requests!offers_request_id_fkey(status, accepted_offer_id, packages(length_cm, width_cm, height_cm, weight_kg, quantity)))" as const
 
 const tripDetailSelect =
-  "id, origin_city, destination_city, departure_date, arrival_date, available_weight_kg, available_volume_m3, origin_radius_km, destination_radius_km, status, created_at, carrier:profiles!trips_carrier_id_fkey(full_name), vehicle:vehicles!trips_vehicle_id_fkey(plate_number, vehicle_type, cargo_length_cm, cargo_width_cm, cargo_height_cm, max_payload_kg), offers!offers_trip_id_fkey(id, price_sar, status, request:shipment_requests!offers_request_id_fkey(id, pickup_city, destination_city, status, accepted_offer_id, packages(length_cm, width_cm, height_cm, weight_kg, quantity), customer:profiles!shipment_requests_customer_id_fkey(full_name)))" as const
+  "id, origin_city, destination_city, departure_date, arrival_date, available_weight_kg, available_volume_m3, origin_radius_km, destination_radius_km, status, created_at, carrier:profiles!trips_carrier_id_fkey(full_name), vehicle:vehicles!trips_vehicle_id_fkey(plate_number, vehicle_type, cargo_length_cm, cargo_width_cm, cargo_height_cm, max_payload_kg), offers!offers_trip_id_fkey(id, price_sar, status, request:shipment_requests!offers_request_id_fkey(id, ref_no, pickup_city, destination_city, status, accepted_offer_id, packages(length_cm, width_cm, height_cm, weight_kg, quantity), customer:profiles!shipment_requests_customer_id_fkey(full_name)))" as const
 
 function isTripStatus(value: string): value is TripStatus {
   return tripStatuses.some((status) => status === value)
@@ -250,6 +252,7 @@ export async function getTrip(id: string): Promise<TripDetail | null> {
       shipments.push({
         offer_id: offer.id,
         request_id: request.id,
+        ref_no: request.ref_no,
         pickup_city: pickup,
         destination_city: destination,
         customer_name: text(customer?.full_name),
@@ -263,6 +266,7 @@ export async function getTrip(id: string): Promise<TripDetail | null> {
     otherOffers.push({
       id: offer.id,
       request_id: text(request?.id),
+      ref_no: request?.ref_no ?? null,
       pickup_city: pickup,
       destination_city: destination,
       price_sar: offer.price_sar,

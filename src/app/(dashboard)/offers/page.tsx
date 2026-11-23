@@ -16,7 +16,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { formatDate, formatSAR } from "@/lib/format"
+import { formatDate, formatSAR, formatShipmentRef } from "@/lib/format"
 import { en } from "@/lib/i18n/en"
 import { isPreviewAllowed } from "@/lib/preview"
 import {
@@ -120,7 +120,10 @@ async function OffersList({
                       href={`/shipments/${row.request_id}`}
                       className="font-medium text-foreground underline-offset-4 hover:underline"
                     >
-                      {route(row.pickup_city, row.destination_city)}
+                      <span className="tabular-nums">{formatShipmentRef(row.ref_no)}</span>
+                      <span className="mt-0.5 block font-normal text-muted-foreground">
+                        {route(row.pickup_city, row.destination_city)}
+                      </span>
                     </Link>
                   </TableCell>
                   <TableCell className={cellClass}>{row.carrier_name || empty}</TableCell>

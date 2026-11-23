@@ -13,7 +13,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import { eventTone } from "@/components/calendar/event-tone"
-import { formatDate } from "@/lib/format"
+import { formatDate, formatShipmentRef } from "@/lib/format"
 import { en } from "@/lib/i18n/en"
 import type { CalendarEvent, CalendarEventKind } from "@/lib/queries/calendar"
 import { cn } from "@/lib/utils"
@@ -30,6 +30,11 @@ export function eventLabel(kind: CalendarEventKind) {
   return en.pages.calendar.shipmentPickup
 }
 
+function shipmentRef(event: CalendarEvent) {
+  if (event.kind !== "shipment") return null
+  return formatShipmentRef(event.refNo)
+}
+
 function EventIcon({ kind }: { kind: CalendarEventKind }) {
   const Icon = icons[kind]
   return <Icon aria-hidden className="size-3 shrink-0" />
@@ -38,9 +43,13 @@ function EventIcon({ kind }: { kind: CalendarEventKind }) {
 export function EventChip({ event }: { event: CalendarEvent }) {
   return (
     <EventDialog event={event}>
-      <span className="sr-only">{eventLabel(event.kind)}. </span>
+      <span className="sr-only">
+        {eventLabel(event.kind)}
+        {shipmentRef(event) ? ` ${shipmentRef(event)}` : ""}.{" "}
+      </span>
       <EventIcon kind={event.kind} />
       <span className="truncate">
+        {shipmentRef(event) ? <span className="tabular-nums">{shipmentRef(event)} · </span> : null}
         {event.origin} → {event.destination}
       </span>
     </EventDialog>
@@ -59,6 +68,7 @@ export function EventRow({ event }: { event: CalendarEvent }) {
         {eventLabel(event.kind)}
       </span>
       <span className="font-medium">
+        {shipmentRef(event) ? <span className="tabular-nums">{shipmentRef(event)} · </span> : null}
         {event.origin} → {event.destination}
       </span>
       <StatusBadge group={event.kind === "shipment" ? "request_status" : "trip_status"} value={event.status} />
@@ -97,6 +107,7 @@ export function MoreEvents({ date, events, hidden }: { date: string; events: Cal
                 {eventLabel(event.kind)}
               </span>
               <span className="text-sm font-medium">
+                {shipmentRef(event) ? <span className="tabular-nums">{shipmentRef(event)} · </span> : null}
                 {event.origin} → {event.destination}
               </span>
               <StatusBadge group={event.kind === "shipment" ? "request_status" : "trip_status"} value={event.status} />
@@ -135,8 +146,15 @@ function EventDialog({
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle className="pr-6">{eventLabel(event.kind)}</DialogTitle>
+          <DialogTitle className="pr-6">
+            {shipmentRef(event) ? (
+              <span className="tabular-nums">{shipmentRef(event)}</span>
+            ) : (
+              eventLabel(event.kind)
+            )}
+          </DialogTitle>
           <DialogDescription>
+            {shipmentRef(event) ? `${eventLabel(event.kind)}. ` : null}
             {event.origin} → {event.destination}
           </DialogDescription>
         </DialogHeader>

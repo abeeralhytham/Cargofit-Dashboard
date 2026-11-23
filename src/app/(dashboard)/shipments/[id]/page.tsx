@@ -17,7 +17,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { formatDate, formatDimensions, formatKg, formatSAR, formatVolume } from "@/lib/format"
+import { formatDate, formatDimensions, formatKg, formatSAR, formatShipmentRef, formatVolume } from "@/lib/format"
 import { en } from "@/lib/i18n/en"
 import { isPreviewAllowed } from "@/lib/preview"
 import { getShipment, type ShipmentDetail } from "@/lib/queries/shipments"
@@ -74,6 +74,7 @@ function ShipmentView({ shipment }: { shipment: ShipmentDetail }) {
     <>
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
+          <p className="text-sm font-medium tabular-nums">{formatShipmentRef(shipment.ref_no)}</p>
           <h1 className="text-2xl font-semibold tracking-tight">
             {shipment.pickup_city} → {shipment.destination_city}
           </h1>
@@ -169,7 +170,7 @@ function ShipmentView({ shipment }: { shipment: ShipmentDetail }) {
           <dl className="grid gap-4 sm:grid-cols-3">
           <Fact label={copy.count} value={String(shipment.totals.count)} />
           <Fact label={copy.totalWeight} value={formatKg(shipment.totals.weightKg)} />
-          <Fact label={copy.totalVolume} value={formatVolume(shipment.totals.volumeM3)} />
+          <Fact label={copy.totalVolume} value={<CubicVolume value={shipment.totals.volumeM3} />} />
           </dl>
         </div>
       </Section>
@@ -300,11 +301,25 @@ function Address({
   )
 }
 
-function Fact({ label, value }: { label: string; value: string }) {
+function Fact({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div>
       <dt className="text-xs font-medium tracking-wide text-muted-foreground">{label}</dt>
       <dd className="mt-1 text-sm">{value}</dd>
     </div>
+  )
+}
+
+/** formatVolume ends in m³. The brand font has no superscript 3, so draw the 3 as a superscript. */
+function CubicVolume({ value }: { value: number }) {
+  const text = formatVolume(value)
+  const mark = "\u00B3"
+  const at = text.lastIndexOf(mark)
+  if (at === -1) return text
+  return (
+    <>
+      {text.slice(0, at)}
+      <sup>3</sup>
+    </>
   )
 }

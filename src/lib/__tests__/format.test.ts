@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@jest/globals"
-import { formatDate, formatDimensions, formatKg, formatSAR, formatVolume } from "../format"
+import { formatDate, formatDimensions, formatKg, formatSAR, formatShipmentRef, formatVolume } from "../format"
 
 describe("formatDate", () => {
   it("UT-D07 formats a date-only value without shifting the day", () => {
@@ -40,5 +40,19 @@ describe("formatKg, formatVolume and formatDimensions", () => {
 
   it("UT-D13 formats package dimensions in centimetres", () => {
     expect(formatDimensions(20, 30, 40)).toBe("20 × 30 × 40 cm")
+  })
+})
+
+describe("formatShipmentRef", () => {
+  it("UT-D96 pads the shipment number to 6 digits", () => {
+    expect(formatShipmentRef(42)).toBe("CF-000042")
+    expect(formatShipmentRef("42")).toBe("CF-000042")
+    expect(formatShipmentRef(1000000)).toBe("CF-1000000")
+  })
+
+  it("UT-D97 returns a dash when the reference is missing", () => {
+    expect(formatShipmentRef(null)).toBe("—")
+    expect(formatShipmentRef(undefined)).toBe("—")
+    expect(formatShipmentRef("")).toBe("—")
   })
 })

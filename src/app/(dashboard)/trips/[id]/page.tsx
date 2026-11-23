@@ -15,7 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { formatDate, formatDimensions, formatKg, formatSAR, formatVolume } from "@/lib/format"
+import { formatDate, formatDimensions, formatKg, formatSAR, formatShipmentRef, formatVolume } from "@/lib/format"
 import { en } from "@/lib/i18n/en"
 import { isPreviewAllowed } from "@/lib/preview"
 import { getTrip, type TripDetail } from "@/lib/queries/trips"
@@ -149,7 +149,10 @@ function TripView({ trip }: { trip: TripDetail }) {
                       href={`/shipments/${shipment.request_id}`}
                       className="font-medium text-foreground underline-offset-4 hover:underline"
                     >
-                      {shipment.pickup_city} → {shipment.destination_city}
+                      <span className="tabular-nums">{formatShipmentRef(shipment.ref_no)}</span>
+                      <span className="mt-0.5 block font-normal text-muted-foreground">
+                        {shipment.pickup_city} → {shipment.destination_city}
+                      </span>
                     </Link>
                   </TableCell>
                   <TableCell className={cellClass}>{shipment.customer_name || empty}</TableCell>
@@ -205,11 +208,17 @@ function TripView({ trip }: { trip: TripDetail }) {
                         href={`/shipments/${offer.request_id}`}
                         className="font-medium text-foreground underline-offset-4 hover:underline"
                       >
-                        {offer.pickup_city || empty} → {offer.destination_city || empty}
+                        <span className="tabular-nums">{formatShipmentRef(offer.ref_no)}</span>
+                        <span className="mt-0.5 block font-normal text-muted-foreground">
+                          {offer.pickup_city || empty} → {offer.destination_city || empty}
+                        </span>
                       </Link>
                     ) : (
                       <span>
-                        {offer.pickup_city || empty} → {offer.destination_city || empty}
+                        <span className="tabular-nums">{formatShipmentRef(offer.ref_no)}</span>
+                        <span className="mt-0.5 block text-muted-foreground">
+                          {offer.pickup_city || empty} → {offer.destination_city || empty}
+                        </span>
                       </span>
                     )}
                   </TableCell>

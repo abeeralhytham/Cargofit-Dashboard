@@ -17,7 +17,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { formatDate, formatDimensions, formatSAR } from "@/lib/format"
+import { formatDate, formatDimensions, formatSAR, formatShipmentRef } from "@/lib/format"
 import { en } from "@/lib/i18n/en"
 import { isPreviewAllowed, previewEmail } from "@/lib/preview"
 import {
@@ -359,6 +359,7 @@ function RequestsTable({
 }: {
   rows: Array<{
     id: string
+    ref_no: number | null
     pickup_city: string | null
     destination_city: string | null
     status: string
@@ -380,7 +381,10 @@ function RequestsTable({
       <TableBody>
         {rows.map((row) => (
           <TableRow key={row.id}>
-            <TableCell className="py-2.5">{route(row.pickup_city, row.destination_city)}</TableCell>
+            <TableCell className="py-2.5">
+              <span className="tabular-nums font-medium">{formatShipmentRef(row.ref_no)}</span>
+              <span className="mt-0.5 block text-muted-foreground">{route(row.pickup_city, row.destination_city)}</span>
+            </TableCell>
             <TableCell className="py-2.5">
               <StatusBadge group="request_status" value={row.status} />
             </TableCell>
@@ -483,6 +487,7 @@ function OffersTable({
 }: {
   rows: Array<{
     id: string
+    ref_no: number | null
     status: string
     price_sar: number
     proposed_pickup_at: string
@@ -504,7 +509,10 @@ function OffersTable({
       <TableBody>
         {rows.map((row) => (
           <TableRow key={row.id}>
-            <TableCell className="py-2.5">{route(row.origin_city, row.destination_city)}</TableCell>
+            <TableCell className="py-2.5">
+              <span className="tabular-nums font-medium">{formatShipmentRef(row.ref_no)}</span>
+              <span className="mt-0.5 block text-muted-foreground">{route(row.origin_city, row.destination_city)}</span>
+            </TableCell>
             <TableCell className="py-2.5">
               <StatusBadge group="offer_status" value={row.status} />
             </TableCell>

@@ -129,6 +129,7 @@ export function buildDemoOverview(today: string): OverviewStats {
     if (hour < 8) throw new Error("Demo overview requests do not match the charts.")
     return {
       id: `demo-request-${index + 1}`,
+      refNo: null,
       pickupCity: plan.pickupCity,
       destinationCity: plan.destinationCity,
       customerName: plan.customerName,

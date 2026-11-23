@@ -27,6 +27,7 @@ export type OfferListFilters = {
 
 export type OfferListRow = Pick<OfferRow, "id" | "request_id" | "price_sar" | "proposed_pickup_at" | "status"> & {
   carrier_name: ProfileRow["full_name"]
+  ref_no: number | null
   pickup_city: string
   destination_city: string
   trip_origin: string
@@ -39,7 +40,7 @@ export type OfferListResult = {
 }
 
 const offerListSelect =
-  "id, request_id, price_sar, proposed_pickup_at, status, carrier:profiles!offers_carrier_id_fkey(full_name), request:shipment_requests!offers_request_id_fkey(pickup_city, destination_city), trip:trips!offers_trip_id_fkey(origin_city, destination_city)" as const
+  "id, request_id, price_sar, proposed_pickup_at, status, carrier:profiles!offers_carrier_id_fkey(full_name), request:shipment_requests!offers_request_id_fkey(ref_no, pickup_city, destination_city), trip:trips!offers_trip_id_fkey(origin_city, destination_city)" as const
 
 function isOfferStatus(value: string): value is OfferStatus {
   return offerStatuses.some((status) => status === value)
@@ -97,6 +98,7 @@ export async function listOffers(filters: OfferListFilters): Promise<OfferListRe
       proposed_pickup_at: row.proposed_pickup_at,
       status: row.status,
       carrier_name: text(one(row.carrier)?.full_name),
+      ref_no: request?.ref_no ?? null,
       pickup_city: text(request?.pickup_city),
       destination_city: text(request?.destination_city),
       trip_origin: text(trip?.origin_city),

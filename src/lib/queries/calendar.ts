@@ -17,6 +17,8 @@ export type CalendarEvent = {
   destination: string
   status: string
   href: string
+  /** shipment_requests.ref_no. Present on shipment pickups. */
+  refNo?: number | null
 }
 
 const kindOrder: Record<CalendarEventKind, number> = {
@@ -59,6 +61,12 @@ function text(value: unknown) {
   return typeof value === "string" && value.trim() ? value : "—"
 }
 
+function refNumber(value: unknown) {
+  if (typeof value === "number" && Number.isFinite(value)) return Math.trunc(value)
+  if (typeof value === "string" && value.trim() !== "" && Number.isFinite(Number(value))) return Math.trunc(Number(value))
+  return null
+}
+
 export function inMonth(date: string, start: string, end: string) {
   return date >= start && date < end
 }
@@ -73,7 +81,7 @@ export async function getCalendarEvents(year: number, month: number): Promise<Ca
   const [shipments, departures, arrivals] = await Promise.all([
     supabase
       .from("shipment_requests")
-      .select("id, pickup_city, destination_city, preferred_pickup_date, status")
+      .select("id, ref_no, pickup_city, destination_city, preferred_pickup_date, status")
       .gte("preferred_pickup_date", from)
       .lt("preferred_pickup_date", to)
       .order("preferred_pickup_date", { ascending: true })
@@ -115,6 +123,7 @@ export async function getCalendarEvents(year: number, month: number): Promise<Ca
       destination: text(row.destination_city),
       status: row.status,
       href: `/shipments/${row.id}`,
+      refNo: refNumber(row.ref_no),
     })
   }
 

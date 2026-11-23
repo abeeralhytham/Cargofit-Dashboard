@@ -18,6 +18,7 @@ export const shipmentsPageSize = 20
 export type ShipmentListRow = Pick<
   ShipmentRequestRow,
   | "id"
+  | "ref_no"
   | "pickup_city"
   | "destination_city"
   | "preferred_pickup_date"
@@ -54,7 +55,7 @@ export type ShipmentListFilters = {
 }
 
 const shipmentListSelect =
-  "id, pickup_city, destination_city, preferred_pickup_date, status, late_cancellation, created_at, customer:profiles!shipment_requests_customer_id_fkey(full_name)" as const
+  "id, ref_no, pickup_city, destination_city, preferred_pickup_date, status, late_cancellation, created_at, customer:profiles!shipment_requests_customer_id_fkey(full_name)" as const
 
 function isRequestStatus(value: string): value is RequestStatus {
   return requestStatuses.some((status) => status === value)
@@ -142,6 +143,7 @@ export async function listShipments(filters: ShipmentListFilters): Promise<Shipm
 
   const rows = (data ?? []).map((row) => ({
     id: row.id,
+    ref_no: row.ref_no,
     pickup_city: row.pickup_city,
     destination_city: row.destination_city,
     preferred_pickup_date: row.preferred_pickup_date,
@@ -196,6 +198,7 @@ export type ShipmentHistoryEntry = {
 export type ShipmentDetail = Pick<
   ShipmentRequestRow,
   | "id"
+  | "ref_no"
   | "pickup_address"
   | "pickup_city"
   | "pickup_lat"
@@ -226,7 +229,7 @@ export type ShipmentDetail = Pick<
 }
 
 const shipmentDetailSelect =
-  "id, pickup_address, pickup_city, pickup_lat, pickup_lng, destination_address, destination_city, destination_lat, destination_lng, preferred_pickup_date, status, created_at, updated_at, transport_document_no, cancel_reason, late_cancellation, accepted_offer_id, customer:profiles!shipment_requests_customer_id_fkey(full_name, phone), canceller:profiles!shipment_requests_cancelled_by_fkey(full_name), packages(id, description, length_cm, width_cm, height_cm, weight_kg, quantity, dimension_source), offers!offers_request_id_fkey(id, price_sar, proposed_pickup_at, status, carrier:profiles!offers_carrier_id_fkey(full_name), trip:trips!offers_trip_id_fkey(origin_city, destination_city, departure_date, vehicle:vehicles!trips_vehicle_id_fkey(vehicle_type))), status_history(id, status, note, changed_at, actor:profiles!status_history_changed_by_fkey(full_name))" as const
+  "id, ref_no, pickup_address, pickup_city, pickup_lat, pickup_lng, destination_address, destination_city, destination_lat, destination_lng, preferred_pickup_date, status, created_at, updated_at, transport_document_no, cancel_reason, late_cancellation, accepted_offer_id, customer:profiles!shipment_requests_customer_id_fkey(full_name, phone), canceller:profiles!shipment_requests_cancelled_by_fkey(full_name), packages(id, description, length_cm, width_cm, height_cm, weight_kg, quantity, dimension_source), offers!offers_request_id_fkey(id, price_sar, proposed_pickup_at, status, carrier:profiles!offers_carrier_id_fkey(full_name), trip:trips!offers_trip_id_fkey(origin_city, destination_city, departure_date, vehicle:vehicles!trips_vehicle_id_fkey(vehicle_type))), status_history(id, status, note, changed_at, actor:profiles!status_history_changed_by_fkey(full_name))" as const
 
 function one<T>(value: T | T[] | null | undefined): T | null {
   if (value == null) return null
@@ -290,6 +293,7 @@ export async function getShipment(id: string): Promise<ShipmentDetail | null> {
 
   return {
     id: data.id,
+    ref_no: data.ref_no,
     pickup_address: data.pickup_address,
     pickup_city: data.pickup_city,
     pickup_lat: data.pickup_lat,
