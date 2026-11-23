@@ -19,6 +19,19 @@ import { createClient } from "@/lib/supabase/client"
 
 type AccountStatus = "active" | "suspended"
 
+const accountStatusErrors: Record<string, string> = {
+  "Not allowed": en.pages.users.dialog.notAllowed,
+  "You cannot change your own account status": en.pages.users.dialog.ownAccount,
+  "User not found": en.pages.users.dialog.notFound,
+}
+
+function accountStatusMessage(message: string) {
+  for (const [raw, text] of Object.entries(accountStatusErrors)) {
+    if (message.includes(raw)) return text
+  }
+  return en.pages.users.dialog.actionFailed
+}
+
 export function AccountStatusDialog({
   userId,
   fullName,
@@ -82,7 +95,7 @@ export function AccountStatusDialog({
     setPending(false)
 
     if (error) {
-      setActionError(error.message || copy.actionFailed)
+      setActionError(accountStatusMessage(error.message))
       return
     }
 

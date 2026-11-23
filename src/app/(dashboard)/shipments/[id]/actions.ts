@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache"
 
 import { en } from "@/lib/i18n/en"
 import { isPreviewAllowed } from "@/lib/preview"
+import { getAdminUser } from "@/lib/supabase/auth"
 import { createClient } from "@/lib/supabase/server"
 
 import { friendlyError, isUuid } from "./action-helpers"
@@ -41,11 +42,17 @@ export type AdvanceStatusResult =
 
 type AdvanceableStatus = "confirmed" | "picked_up" | "in_transit"
 
+async function isSignedInAdmin() {
+  const { isAdmin } = await getAdminUser()
+  return isAdmin
+}
+
 export async function cancelShipment(requestId: string, reason: string): Promise<CancelShipmentResult> {
   const trimmed = reason.trim()
   if (!trimmed) return { ok: false, message: copy.cancelErrors.reasonRequired }
   if (isPreviewAllowed()) return { ok: false, message: copy.cancelPreview }
   if (!isUuid(requestId)) return { ok: false, message: copy.cancelErrors.notFound }
+  if (!(await isSignedInAdmin())) return { ok: false, message: copy.cancelErrors.notAllowed }
 
   try {
     const supabase = await createClient()
@@ -69,6 +76,7 @@ export async function removeCarrier(requestId: string, reason: string): Promise<
   if (!trimmed) return { ok: false, message: copy.removeCarrierErrors.reasonRequired }
   if (isPreviewAllowed()) return { ok: false, message: copy.removeCarrierPreview }
   if (!isUuid(requestId)) return { ok: false, message: copy.removeCarrierErrors.notFound }
+  if (!(await isSignedInAdmin())) return { ok: false, message: copy.removeCarrierErrors.notAllowed }
 
   try {
     const supabase = await createClient()
@@ -96,6 +104,7 @@ export async function advanceShipmentStatus(
   if (!trimmed) return { ok: false, message: copy.updateStatusErrors.noteRequired }
   if (isPreviewAllowed()) return { ok: false, message: copy.updateStatusPreview }
   if (!isUuid(requestId)) return { ok: false, message: copy.updateStatusErrors.notFound }
+  if (!(await isSignedInAdmin())) return { ok: false, message: copy.updateStatusErrors.notAllowed }
 
   try {
     const supabase = await createClient()

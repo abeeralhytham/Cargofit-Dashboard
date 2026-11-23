@@ -130,6 +130,9 @@ export const en = {
         countDetail:
           "This count includes shipment requests in confirmed, picked up, or in transit where this user is the customer or the accepted carrier.",
         countFailed: "Could not load the active shipment count.",
+        notAllowed: "You are not allowed to change this account.",
+        ownAccount: "You cannot change your own account status.",
+        notFound: "This account could not be found.",
         confirm: "Confirm",
         cancel: "Cancel",
         pending: "Saving…",

@@ -2,6 +2,7 @@ import Link from "next/link"
 import { connection } from "next/server"
 import type { ReactNode } from "react"
 
+import { isUuid } from "@/app/(dashboard)/shipments/[id]/action-helpers"
 import { AccountStatusDialog } from "@/components/users/account-status-dialog"
 import { LicenseVerification } from "@/components/users/license-verification"
 import { EmptyState } from "@/components/shared/empty-state"
@@ -58,7 +59,8 @@ export default async function UserDetailsPage({
   }
   const preview = isPreviewAllowed()
   const copy = en.pages.userDetails
-  const profile = preview ? getPreviewProfileDetail(id) : await getProfileDetail(id)
+  const profile =
+    preview ? getPreviewProfileDetail(id) : isUuid(id) ? await getProfileDetail(id) : null
 
   if (!profile) {
     return (
