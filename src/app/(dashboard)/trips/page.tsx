@@ -17,7 +17,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { formatDate, formatKg, formatVolume } from "@/lib/format"
+import { VolumeText } from "@/components/shared/volume"
+import { formatDate, formatKg } from "@/lib/format"
 import { en } from "@/lib/i18n/en"
 import { isPreviewAllowed } from "@/lib/preview"
 import {
@@ -132,7 +133,7 @@ async function TripsList({
                     {formatKg(row.available_weight_kg)}
                   </TableCell>
                   <TableCell className={cn(cellClass, "text-muted-foreground")}>
-                    {formatVolume(row.available_volume_m3)}
+                    <VolumeText value={row.available_volume_m3} />
                   </TableCell>
                   <TableCell className={cn(cellClass, "text-muted-foreground")}>
                     {row.origin_radius_km} km

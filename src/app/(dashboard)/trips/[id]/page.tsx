@@ -15,7 +15,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { formatDate, formatDimensions, formatKg, formatSAR, formatShipmentRef, formatVolume } from "@/lib/format"
+import { VolumeText } from "@/components/shared/volume"
+import { formatDate, formatDimensions, formatKg, formatSAR, formatShipmentRef } from "@/lib/format"
 import { en } from "@/lib/i18n/en"
 import { isPreviewAllowed } from "@/lib/preview"
 import { getTrip, type TripDetail } from "@/lib/queries/trips"
@@ -87,7 +88,7 @@ function TripView({ trip }: { trip: TripDetail }) {
           <Fact label={copy.departure} value={formatDate(trip.departure_date)} />
           <Fact label={copy.arrival} value={formatDate(trip.arrival_date)} />
           <Fact label={copy.availableWeight} value={formatKg(trip.available_weight_kg)} />
-          <Fact label={copy.availableVolume} value={formatVolume(trip.available_volume_m3)} />
+          <Fact label={copy.availableVolume} value={<VolumeText value={trip.available_volume_m3} />} />
           <Fact label={copy.originRadius} value={`${trip.origin_radius_km} km`} />
           <Fact label={copy.destinationRadius} value={`${trip.destination_radius_km} km`} />
         </dl>
@@ -160,7 +161,7 @@ function TripView({ trip }: { trip: TripDetail }) {
                     <StatusBadge group="request_status" value={shipment.request_status} />
                   </TableCell>
                   <TableCell className={cn(cellClass, "text-muted-foreground")}>
-                    {formatVolume(shipment.volumeM3)}
+                    <VolumeText value={shipment.volumeM3} />
                   </TableCell>
                   <TableCell className={cn(cellClass, "text-muted-foreground")}>
                     {formatKg(shipment.weightKg)}
@@ -253,7 +254,7 @@ function Section({
   )
 }
 
-function Fact({ label, value }: { label: string; value: string }) {
+function Fact({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div>
       <dt className="text-xs font-medium tracking-wide text-muted-foreground">{label}</dt>

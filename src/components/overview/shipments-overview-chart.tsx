@@ -14,7 +14,7 @@ function dayLabel(value: string) {
   return new Intl.DateTimeFormat("en-GB", {
     day: "numeric",
     month: "short",
-    timeZone: "UTC",
+    timeZone: "Asia/Riyadh",
   }).format(new Date(Date.UTC(year, month - 1, day)))
 }
 

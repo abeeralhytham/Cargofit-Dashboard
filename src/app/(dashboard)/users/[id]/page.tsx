@@ -18,7 +18,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { formatDate, formatDimensions, formatSAR, formatShipmentRef } from "@/lib/format"
+import { formatDate, formatDimensions, formatKg, formatSAR, formatShipmentRef } from "@/lib/format"
 import { en } from "@/lib/i18n/en"
 import { isPreviewAllowed, previewEmail } from "@/lib/preview"
 import {
@@ -430,7 +430,7 @@ function VehiclesTable({
           <TableRow key={row.id}>
             <TableCell className="py-2.5">{row.plate_number}</TableCell>
             <TableCell className="py-2.5">{row.vehicle_type}</TableCell>
-            <TableCell className="py-2.5">{row.max_payload_kg} kg</TableCell>
+            <TableCell className="py-2.5">{formatKg(row.max_payload_kg)}</TableCell>
             <TableCell className="py-2.5">
               {formatDimensions(row.cargo_length_cm, row.cargo_width_cm, row.cargo_height_cm)}
             </TableCell>

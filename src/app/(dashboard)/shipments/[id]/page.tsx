@@ -17,7 +17,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { formatDate, formatDimensions, formatKg, formatSAR, formatShipmentRef, formatVolume } from "@/lib/format"
+import { VolumeText } from "@/components/shared/volume"
+import { formatDate, formatDimensions, formatKg, formatSAR, formatShipmentRef } from "@/lib/format"
 import { en } from "@/lib/i18n/en"
 import { isPreviewAllowed } from "@/lib/preview"
 import { getShipment, type ShipmentDetail } from "@/lib/queries/shipments"
@@ -170,7 +171,7 @@ function ShipmentView({ shipment }: { shipment: ShipmentDetail }) {
           <dl className="grid gap-4 sm:grid-cols-3">
           <Fact label={copy.count} value={String(shipment.totals.count)} />
           <Fact label={copy.totalWeight} value={formatKg(shipment.totals.weightKg)} />
-          <Fact label={copy.totalVolume} value={<CubicVolume value={shipment.totals.volumeM3} />} />
+          <Fact label={copy.totalVolume} value={<VolumeText value={shipment.totals.volumeM3} />} />
           </dl>
         </div>
       </Section>
@@ -307,19 +308,5 @@ function Fact({ label, value }: { label: string; value: ReactNode }) {
       <dt className="text-xs font-medium tracking-wide text-muted-foreground">{label}</dt>
       <dd className="mt-1 text-sm">{value}</dd>
     </div>
-  )
-}
-
-/** formatVolume ends in m³. The brand font has no superscript 3, so draw the 3 as a superscript. */
-function CubicVolume({ value }: { value: number }) {
-  const text = formatVolume(value)
-  const mark = "\u00B3"
-  const at = text.lastIndexOf(mark)
-  if (at === -1) return text
-  return (
-    <>
-      {text.slice(0, at)}
-      <sup>3</sup>
-    </>
   )
 }

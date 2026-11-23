@@ -1,3 +1,4 @@
+import { VolumeText } from "@/components/shared/volume"
 import type { CapacityAxis } from "@/lib/capacity"
 import { formatKg, formatVolume } from "@/lib/format"
 import { en } from "@/lib/i18n/en"
@@ -6,6 +7,15 @@ const percent = new Intl.NumberFormat("en-GB", {
   style: "percent",
   maximumFractionDigits: 0,
 })
+
+function VolumeLabel({ axis }: { axis: CapacityAxis }) {
+  const copy = en.pages.trips.capacity
+  return (
+    <>
+      {copy.ownLoad} <VolumeText value={axis.own} />. {copy.booked} <VolumeText value={axis.booked} />. {copy.emptySpace} <VolumeText value={axis.available} />. {copy.fillRate} {formatCapacityShare(axis.fillRate)}.
+    </>
+  )
+}
 
 export function formatCapacityShare(rate: number) {
   if (!Number.isFinite(rate) || rate <= 0) return percent.format(0)
@@ -60,7 +70,9 @@ export function CapacityBar({
           <span className="shrink-0 text-sm text-muted-foreground">{formatCapacityShare(axis.fillRate)}</span>
         ) : null}
       </div>
-      <p className={compact ? "sr-only" : "mt-2 text-sm text-muted-foreground"}>{summary}</p>
+      <p className={compact ? "sr-only" : "mt-2 text-sm text-muted-foreground"}>
+        {kind === "volume" ? <VolumeLabel axis={axis} /> : summary}
+      </p>
     </div>
   )
 }
